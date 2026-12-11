@@ -94,7 +94,7 @@ Your OpenAlex API key lives in `config/`, which git ignores and the release pack
 ## Releases (for maintainers)
 
 1. Bump `VERSION` and add a section to `CHANGELOG.md`.
-2. Commit, tag and push: `git tag v$(cat VERSION) && git push origin main --tags`.
+2. Commit, tag and push the branch, then the tag on its own: `git tag v$(cat VERSION) && git push origin main && git push origin v$(cat VERSION)`. (GitHub starts no workflow when more than three tags are pushed at once.) A release can also be started by hand: **Actions → release → Run workflow**.
 3. The GitHub workflow (`.github/workflows/release.yml`) runs the tests, builds `dist/literature-check.zip` with `tools/build_release.py` and publishes the release with the changelog section as notes.
 
 To build the package locally: `python3 tools/build_release.py`. It contains the skill, its documentation and the onboarding smoke test with its two small files (one published PDF and one Word manuscript), but not the full test suite and its 25 papers.
