@@ -151,13 +151,14 @@ def assess(out_dir: Path) -> dict:
                                 if not d.startswith("OpenAlex search skipped")]
                 if vd in RED | {"uncertain"} and v.get("match") and vd != "doi_not_registered":
                     rnotes[rid].append(("info", _record(v.get("match"))))
+    sname = "APA 7" if sty.get("style", "apa7") == "apa7" else __import__("lc_styles").STYLES.get(sty["style"], {}).get("name", sty["style"])
     for f in sty.get("findings", []):
         rid = f.get("reference_id")
         if rid in rnotes:
-            rnotes[rid].append(("error" if f["severity"] == "error" else "warning", "APA 7: " + f["message"]))
+            rnotes[rid].append(("error" if f["severity"] == "error" else "warning", f"{sname}: " + f["message"]))
         cid = f.get("citation_id")
         if cid in cnotes:
-            cnotes[cid].append(("error" if f["severity"] == "error" else "warning", "APA 7: " + f["message"]))
+            cnotes[cid].append(("error" if f["severity"] == "error" else "warning", f"{sname}: " + f["message"]))
 
     def pack(lines):
         lvl = _worst([l for l, _ in lines if l in LEVELS])
@@ -258,9 +259,17 @@ def _spans(text: str, items: list) -> list[tuple[int, int, str, str]]:
             if i < 0:
                 out.append((0, len(t), kind, iid))
                 continue
-            tail = raw[-25:]
-            j = t.find(tail, i)
-            out.append((i, (j + len(tail)) if j >= 0 else min(len(t), i + len(raw)), kind, iid))
+            end = -1
+            for n in (25, 10, 4):  # markup inside the entry (Markdown *italics*) can hide a longer tail
+                tail = raw[-n:]
+                j = t.find(tail, i + max(0, len(raw) - 3 * n - 40))
+                if j >= 0:
+                    end = j + len(tail)
+                    break
+            if end < 0:
+                k = t.find("\n", i + len(raw) - 10)
+                end = k if k >= 0 else len(t)
+            out.append((i, end, kind, iid))
             continue
         if last and last[0] == raw and seg and seg in t[last[1]: last[1] + len(raw)][last[2] - last[1]:]:
             rs = last[1]

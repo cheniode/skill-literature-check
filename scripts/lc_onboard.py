@@ -1,10 +1,13 @@
 """Onboarding: check that this environment (any agent harness) can run the literature check.
 
 Run at every skill activation. The first run (or after the environment changes, or after 30 days)
-does a FULL check including the test suite; later runs do a QUICK check (network + API key + budget).
+does a FULL check including a smoke test (the real pipeline on one published PDF and one Word manuscript,
+plus two live lookups); later runs do a QUICK check (network + API key + budget). The full test suite
+(tests/run_tests.py) is for development; --test-suite runs it instead of the smoke test.
 
   python3 lc_onboard.py                      # auto: full or quick
-  python3 lc_onboard.py --full               # force the full check incl. tests
+  python3 lc_onboard.py --full               # force the full check incl. the smoke test
+  python3 lc_onboard.py --full --test-suite  # ... with the whole development test suite instead
   python3 lc_onboard.py --expected-refs 80   # size of the manuscript, for the budget estimate
   python3 lc_onboard.py --set-key KEY        # store an OpenAlex API key (validated)
   python3 lc_onboard.py --request-key EMAIL  # ask OpenAlex to email the user an activation link
@@ -187,7 +190,7 @@ def check_openalex(r: Report, expected_refs: int | None) -> dict:
         pass
     r.add("network_openalex", "pass", "api.openalex.org reachable"
           + (f"; daily budget ${info['limit_usd']}, remaining ${info['remaining_usd']}" if info["limit_usd"] is not None else ""))
-    # budget assessment. Worst case: one $0.001 search per reference (DOI lookups are free) + ~3 for live tests.
+    # budget assessment. Worst case: one $0.001 search per reference (DOI lookups are free) + 1 for the live smoke test.
     n = expected_refs or 60
     need = 0.001 * (n + 5)
     rem = info["remaining_usd"]
@@ -241,8 +244,9 @@ def check_pdf_support(r: Report):
     r.add("docx_latex", "pass", "DOCX/LaTeX/Markdown readers use only the Python standard library")
 
 
-def run_tests(r: Report, live: bool) -> dict:
-    cmd = [sys.executable, str(HERE.parent / "tests" / "run_tests.py")] + (["--live"] if live else [])
+def run_tests(r: Report, live: bool, suite: bool = False) -> dict:
+    script = "run_tests.py" if suite else "smoke_test.py"
+    cmd = [sys.executable, str(HERE.parent / "tests" / script)] + (["--live"] if live else [])
     env = dict(os.environ)
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=900, env=env)
@@ -385,6 +389,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--full", action="store_true")
     ap.add_argument("--skip-tests", action="store_true")
+    ap.add_argument("--test-suite", action="store_true", help="run the whole development test suite instead of the smoke test")
     ap.add_argument("--no-live-tests", action="store_true")
     ap.add_argument("--expected-refs", type=int)
     ap.add_argument("--set-key")
@@ -441,7 +446,7 @@ def main(argv=None):
         check_aux_network(r)
         check_pdf_support(r)
         if not a.skip_tests:
-            tests = run_tests(r, live=oa["reachable"] and not a.no_live_tests)
+            tests = run_tests(r, live=oa["reachable"] and not a.no_live_tests, suite=a.test_suite)
     else:
         r.add("previous_full_check", "pass" if prev.get("status") == "ok" else "warn",
               f"Full check on {time.strftime('%Y-%m-%d', time.localtime(prev['time']))}: status {prev.get('status')}"

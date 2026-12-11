@@ -15,7 +15,7 @@ Optional: a folder of PDFs of the cited works, for page-number checks.
 **The work.** The scripts do all the checking, without an LLM:
 1. **Citations ↔ reference list.** Every in-text citation must have a reference entry, and every entry must be cited. Near misses are suggested, e.g. a misspelt name or a wrong year.
 2. **Do the references exist?** Each entry is looked up in OpenAlex, then Crossref and doi.org. This catches fabricated or AI-hallucinated references, wrong DOIs, wrong authors and title typos.
-3. **Style.** APA 7 rules are checked automatically. For other styles, the agent reviews the entries.
+3. **Style.** Rules are checked automatically for APA 7, IEEE, Vancouver, ACL, Springer LNCS and Chicago author-date. For other styles, the agent reviews the entries.
 4. **Page numbers.** Cited pages are checked against the work's page range and, when the full text is available, against the quoted text. Pages that can't be checked are listed for you to check by hand.
 
 The agent then handles what needs judgement, such as whether a cited page supports a paraphrase.
@@ -72,3 +72,15 @@ git -C ~/.claude/skills/literature-check pull --ff-only
 ```
 
 Your OpenAlex API key lives in `config/`, which git ignores, so updates never touch it.
+
+## Tests
+
+On first use, onboarding runs a smoke test of about 10 seconds: the real pipeline on one published PDF and one Word manuscript, plus two live database lookups (`tests/smoke_test.py`).
+
+The whole test suite is for development. It covers each feature and runs end-to-end tests on 25 published CC BY papers with planted problems:
+
+```bash
+python3 tests/run_tests.py            # offline
+python3 tests/run_tests.py --live     # plus live database tests (about $0.003 of the free OpenAlex allowance)
+python3 scripts/lc_onboard.py --full --test-suite   # onboarding with the whole suite instead of the smoke test
+```

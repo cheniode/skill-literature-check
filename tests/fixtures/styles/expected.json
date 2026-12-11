@@ -1,0 +1,46 @@
+{
+  "_about": "Planted problems in the style fixtures (written for these tests; real works, details from their publishers). Keys are reference numbers in list order (R1 = first entry). Entries not listed must have no findings. 'list' = list-level findings, 'intext' = in-text findings from matching.",
+  "ieee": {
+    "R2": {"rules": ["style_pattern", "ieee_author_order"], "why": "'Schmidt, R.': surname first"},
+    "R4": {"rules": ["ieee_author_and"], "why": "'&' before the last author"},
+    "R7": {"rules": ["ieee_vol"], "why": "'Lang. Learn., 50, no. 3': volume without 'vol.'"},
+    "R8": {"rules": ["ieee_doi"], "why": "DOI as a doi.org link"},
+    "list": ["list_order"], "list_why": "[2] is cited before [1]",
+    "intext": []
+  },
+  "vancouver": {
+    "R2": {"rules": ["style_pattern", "vancouver_author"], "why": "'Schmidt, R.': comma and period"},
+    "R4": {"rules": ["vancouver_and"], "why": "'Lee K and Toutanova K'"},
+    "R5": {"rules": ["vancouver_et_al"], "why": "7 authors listed, no 'et al.'"},
+    "R6": {"rules": ["vancouver_book"], "why": "'Oxford University Press, 2003' (comma, not semicolon)"},
+    "R7": {"rules": ["vancouver_journal"], "why": "'2000, 50(3), 417-528'"},
+    "R8": {"rules": ["vancouver_journal_abbr"], "why": "'Stud. Second Lang. Acquis.' with periods"},
+    "list": [], "intext": []
+  },
+  "acl": {
+    "R2": {"rules": ["acl_pages"], "why": "'pp. 4171–4186' in a proceedings paper"},
+    "R4": {"rules": ["acl_serial_comma"], "why": "'John Hattie, and Helen Timperley' (two authors)"},
+    "R5": {"rules": ["acl_author_and"], "why": "'&'"},
+    "R6": {"rules": ["style_pattern", "acl_author_order"], "why": "'Schmidt, Richard': inverted name"},
+    "R7": {"rules": ["acl_journal", "list_order"], "why": "'Language Learning 50 (3): 417–528'; Norris after Schmidt"},
+    "R8": {"rules": ["list_order"], "why": "Krashen after Norris"},
+    "list": [], "intext": ["year_comma", "et_al_misuse"]
+  },
+  "lncs": {
+    "R2": {"rules": ["unparseable", "lncs_author_order"], "why": "'R. Schmidt:' initials first"},
+    "R4": {"rules": ["lncs_in"], "why": "proceedings paper without 'In:'"},
+    "R6": {"rules": ["lncs_year"], "why": "', 2003.' instead of '(2003)'"},
+    "R7": {"rules": ["lncs_journal_pp", "lncs_doi"], "why": "'pp.' for a journal; 'doi: 10...'"},
+    "R8": {"rules": ["style_pattern", "lncs_colon"], "why": "no colon after the authors"},
+    "list": [], "intext": []
+  },
+  "chicago": {
+    "R3": {"rules": ["style_pattern", "chicago_year"], "why": "'Ellis, Rod. (2003).'"},
+    "R5": {"rules": ["chicago_book_quotes", "book_title_italics"], "why": "book title in quotes"},
+    "R6": {"rules": ["chicago_other_authors"], "why": "'and Ranta, Leila': second author inverted"},
+    "R7": {"rules": ["chicago_headline_case", "chicago_doi"], "why": "sentence-case title; 'doi:10...'"},
+    "R8": {"rules": ["chicago_and"], "why": "'&'"},
+    "R9": {"rules": ["chicago_title_quotes"], "why": "chapter title not in quotes"},
+    "list": [], "intext": ["names_incomplete", "year_comma", "et_al_misuse"]
+  }
+}

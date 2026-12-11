@@ -360,14 +360,20 @@ def extract_author_date(body: list[dict]) -> tuple[list[dict], dict]:
     return cites, abbrevs
 
 
-def extract_numeric(body: list[dict]) -> list[dict]:
+def extract_numeric(body: list[dict], paren: bool = False, max_n: int = 999) -> list[dict]:
     cites = []
+    if paren:  # '(1)', '(4,5)', '(1-3)', '(2, p. 14)'; only used when there are no bracketed citations
+        pat = r"\((\d{1,3}(?:\s*[-–,]\s*\d{1,3})*)(?:,\s*(p{1,2}\.\s*[^)]+))?\)()"
+    else:
+        pat = (r"\[(\d{1,3}(?:\s*[-–,]\s*\d{1,3})*)(?:,\s*(p{1,2}\.\s*[^\]]+))?\]"
+               r"|\[([1-9]\d{0,2}(?:\s*[-–,]\s*[1-9]\d{0,2})+)\)")
     for para in body:
         text = para["text"]
-        for m in re.finditer(r"\[(\d{1,3}(?:\s*[-–,]\s*\d{1,3})*)(?:,\s*(p{1,2}\.\s*[^\]]+))?\]"
-                             r"|\[([1-9]\d{0,2}(?:\s*[-–,]\s*[1-9]\d{0,2})+)\)", text):
+        for m in re.finditer(pat, text):
+            if paren and any(int(x) > max_n or int(x) == 0 for x in re.findall(r"\d+", m.group(1))):
+                continue  # '(2019)', '(0)': not citations
             nums = []
-            malformed = m.group(3) is not None
+            malformed = bool(m.group(3))
             for part in re.split(r"\s*,\s*", m.group(1) or m.group(3)):
                 r = re.match(r"(\d+)\s*[-–]\s*(\d+)", part)
                 if r:
@@ -448,7 +454,7 @@ def parse_reference_year_after_authors(s: str, r: dict) -> dict | None:
     # "Family, G." first author (Chicago): re-join "Family" + "G." pieces
     merged = []
     for p in parts:
-        if merged and re.fullmatch(r"(?:[A-Z\u00C0-\u024F]\.\s?-?)+|[A-Z][a-z]+(?:\s[A-Z]\.)*", p.strip()) and "," not in merged[-1] \
+        if merged and re.fullmatch(r"(?:[A-Z\u00C0-\u024F]\.\s?-?)+|[A-Z][a-z]+(?:\s[A-Z]\.?)*", p.strip()) and "," not in merged[-1] \
                 and len(merged[-1].split()) == 1:
             merged[-1] = merged[-1] + ", " + p.strip()
         else:
@@ -466,17 +472,42 @@ def parse_reference_year_after_authors(s: str, r: dict) -> dict | None:
         elif len(p.split()) > 5 or p.lower().startswith(("the ", "a ")) or re.search(r"\s[A-Z]{2,}$", p) \
                 or re.search(r"\s(?:of|for|and|on)\s", p):  # "Mistral AI", "Council of Europe"
             authors.append({"family": p, "initials": "", "group": True})
+        elif re.match(r"^[^,]+,\s+\S", p):  # 'Krashen, Stephen D.' (Chicago: first author inverted)
+            fam, given = [x.strip() for x in p.split(",", 1)]
+            authors.append({"family": fam, "initials": " ".join(w[0] + "." for w in re.findall(r"[A-ZÀ-ɏ][\w'’\-]*", given))})
         else:
             authors.append(_given_first_family(p))
     rest = s[m.end():]
+    qm = re.match(r"^[\"“](?P<t>.+?)[.,]?[\"”]\s*(?P<rest>.*)$", rest)
     tm = re.match(r"^(?P<t>.+?[.?!])(?:\s+|$)(?P<rest>.*)$", rest)
-    title, after = (tm.group("t").rstrip(".").strip(), tm.group("rest")) if tm else (rest, "")
+    if qm:
+        title, after = qm.group("t").strip(), qm.group("rest")
+    else:
+        title, after = (tm.group("t").rstrip(".").strip(), tm.group("rest")) if tm else (rest, "")
+    inverted = bool(re.match(r"^(?:(?:van|von|de|der|den|da|du|del|la|le)\s)*[^\s,]+,\s+[A-Z]", auth))
     r.update(authors=authors, authors_truncated=False, year=m.group("y") + (m.group("s") or ""),
-             year_num=int(m.group("y")), title=title, after_title=after, style="acl")
+             year_num=int(m.group("y")), title=title, after_title=after,
+             style="chicago" if inverted else "acl")
+    if r["style"] == "chicago":
+        cj = re.match(r"^(?P<src>[^0-9\"“]+?),?\s+(?P<vol>\d+)(?:,\s*no\.\s*(?P<iss2>[\w–-]+))?\s*(?:\((?P<iss>[^)]+)\))?"
+                      r"(?::\s*(?P<pages>[A-Za-z]?\d+(?:\s*[-–]\s*[A-Za-z]?\d+)?))?", after)
+        if re.match(r"^In\s", after):
+            bm = re.match(r"^In\s+(?P<src>.+?)(?:,\s+(?:edited|ed\.|eds\.|translated)\b|,\s+\d|\.\s)", after)
+            pm = re.search(r",\s*(\d+\s*[-–]\s*\d+)\.", after)
+            r.update(type="chapter", source=bm.group("src") if bm else None, pages=unify_dashes(pm.group(1)) if pm else None)
+        elif cj and (cj.group("pages") or cj.group("iss") or cj.group("iss2")):
+            r.update(type="journal", source=cj.group("src").strip(), volume=cj.group("vol"),
+                     issue=cj.group("iss") or cj.group("iss2"), pages=unify_dashes(cj.group("pages")) if cj.group("pages") else None)
+        elif re.match(r"^[A-Z][^:.]{1,40}:\s*[^.]+\.", after):
+            r.update(type="book", source=after.split("http")[0].strip().rstrip("."))
+        else:
+            r.update(type="other", source=after.split("http")[0].strip().rstrip(".") or None)
+        r["parse_ok"] = bool(title) and bool(authors)
+        return r
     jm = re.match(r"^(?P<src>[^.]+?),\s*(?P<vol>\d+)(?:\((?P<iss>[^)]+)\))?[:,]\s*(?P<pages>\d+\s*[-–]\s*\d+)", after)
     if re.match(r"^In\s", after):
         r["type"] = "chapter"
-        bm = re.search(r"In (?:Proceedings of )?(.+?)(?:,\s*pages|\.|$)", after)
+        bm = re.search(r"In (?:.{3,200}?,\s+editors?,\s+)?(?:Proceedings of )?(.+?)(?:,\s*pages|,\s*volume|\.\s|\.$|$)", after)
         r["source"] = bm.group(1) if bm else None
         pm = re.search(r"pages\s+(\d+\s*[-–]\s*\d+)", after)
         r["pages"] = unify_dashes(pm.group(1)) if pm else None
@@ -507,7 +538,7 @@ def _guess_authors_initials_first(s: str) -> list[dict]:
     return out
 
 
-_FAM = r"(?:(?:van|von|de|der|den|da|dos|du|del|la|le|ten|ter)\s)*[A-ZÀ-ɏ][\w'’\-]+(?:\s(?:van|von|de|der|den|da|dos|du|del|la|le)\s[\w'’\-]+|\s[A-ZÀ-ɏ][a-zà-ɏ'’\-]+)?"
+_FAM = r"(?:(?:van|von|de|der|den|da|dos|du|del|la|le|ten|ter)\s)*[A-ZÀ-ɏ][\w'’\-\u0300-\u036f]+(?:\s(?:van|von|de|der|den|da|dos|du|del|la|le)\s[\w'’\-]+|\s[A-ZÀ-ɏ][a-zà-ɏ'’\-]+)?"
 _INI = r"(?:[A-Z]\.(?:\s?-?[A-Z]\.)*)"
 VENUE_AFTER = re.compile(
     r"^(?:[Ii]n:?\s|[^,]{2,160}?\s\d+\s?(?:\(\d+\)\s?)?\((?:1[5-9]|20)\d\d\)|[^,]{2,160}?\s\d+\s?\(\d+\)|"
@@ -538,10 +569,56 @@ def _title_venue(rest: str) -> tuple[str, str]:
     return title, venue
 
 
+_INI_U = r"(?:[A-ZÀ-ɏ]\.(?:\s?-?[A-ZÀ-ɏ]\.)*)"
+IEEE_AUTH = rf"(?P<a>(?:(?:and\s+|&\s+)?{_INI_U}\s?{_FAM}(?:,\s+and\s+|,\s+|\s+and\s+|\s*&\s*)?)+(?:\s*et\s+al\.)?)"
+_YEAR = r"(?:1[5-9]|20)\d\d"
+
+
+def parse_ieee_entry(s: str) -> dict | None:
+    """IEEE: 'J. A. Smith and M. Jones, "Title," Journal, vol. 12, no. 3, pp. 45-67, Mar. 2019, doi: ...'
+    / 'A. Vaswani et al., "Title," in Proc. X, City, 2017, pp. 1-9.' / book: 'R. Ellis, Title. City, ST: Publisher, 2003.'"""
+    m = re.match(rf"^{IEEE_AUTH},?\s*[\"“](?P<t>.+?)[,.]?[\"”]\s*,?\s*(?P<rest>.*)$", s)
+    book = None
+    if not m:
+        book = re.match(rf"^{IEEE_AUTH},\s+(?P<t>[^.]{{3,300}}?[?!]?)\.\s+(?P<rest>(?:[A-Z][^:,]{{1,40}}(?:,\s*[A-Z][\w. ]{{1,12}})?:\s*.+?,\s*{_YEAR}).*)$", s)
+        if not book:
+            return None
+        m = book
+    authors = _guess_authors_initials_first(m.group("a"))
+    if re.search(r"et\s+al\.", m.group("a")):
+        authors.append({"family": "et al.", "initials": "", "others": True})
+    if not authors:
+        return None
+    rest = m.group("rest")
+    out = {"authors": authors, "title": re.sub(r"\s+", " ", m.group("t")).strip(), "style": "ieee", "after_title": rest}
+    if book:
+        pm = re.match(r"^(?P<place>[^:]+):\s*(?P<pub>.+?),\s*" + _YEAR, rest)
+        out.update(type="book", source=pm.group("pub").strip() if pm else None)
+        return out
+    vol = re.search(r"\bvol\.\s*(\w+)", rest) or re.search(r",\s*(\d+),\s*no\.", rest)
+    no = re.search(r"\bno\.\s*([\w/–-]+)", rest)
+    pp = re.search(r"\bpp?\.\s*([A-Za-z]?\d+(?:\s*[-–]\s*[A-Za-z]?\d+)?)", rest)
+    art = re.search(r"\bArt\.\s*no\.\s*(\w+)", rest)
+    if re.match(r"^(?:in|presented at)\s", rest):
+        out["type"] = "chapter"
+        sm = re.match(r"^(?:in|presented at)\s+(?P<src>.+?)(?:,\s+(?:[A-Z][a-z]+\.?\s)?\d|,\s+pp?\.|,\s+vol\.|$)", rest)
+        out["source"] = sm.group("src").strip() if sm else None
+    else:
+        sm = re.match(r"^(?P<src>.+?)(?:,\s+vol\.|,\s+\d+,\s+no\.|,\s+no\.|,\s+pp?\.|,\s+(?:[A-Z][a-z]{2}\.?\s+)?" + _YEAR + r"|$)", rest)
+        out["source"] = sm.group("src").strip() if sm else None
+        out["type"] = "journal" if vol else "other"
+    out.update(volume=vol.group(1) if vol else None, issue=no.group(1) if no and not art else None,
+               pages=unify_dashes(pp.group(1)).replace(" ", "") if pp else (art.group(1) if art else None))
+    return out
+
+
 def parse_numeric_entry(s: str) -> dict | None:
     """Author/title/source for numeric styles. s has no leading number. Returns None if no style fits."""
     s = s.strip()
     out = {}
+    ieee = parse_ieee_entry(s)
+    if ieee:
+        return ieee
     # Springer LNCS: "Xu, W., Ouyang, F.: Title. Venue 9(59) (2022)" / "OECD: Title. ..."
     m = re.match(rf"^(?P<a>(?:{_FAM},\s{_INI}(?:,\s|\s?&\s?|\s+and\s+)?)+(?:et al\.)?):\s+(?P<rest>.+)$", s)
     if m:
@@ -560,7 +637,7 @@ def parse_numeric_entry(s: str) -> dict | None:
             out["style"] = "nature"
     # Vancouver (PLOS, PubMed): "Larsen-Freeman D. Title. Journal. 2018; 51(1):55–72." / "Conway ARA, ..., et al. (2005) Title."
     if not out:
-        m = re.match(rf"^(?P<a>(?:{_FAM}\s[A-Z]{{1,4}}(?:,\s|\.\s|\s\(|,\set al\.[\s(])+)+)(?P<rest>.+)$", s)
+        m = re.match(rf"^(?P<a>(?:{_FAM}\s[A-Z]{{1,4}}(?:,\s|\.\s|\s\(|,\set al\.[\s(]|\sand\s|\s&\s)+)+)(?P<rest>.+)$", s)
         if m:
             authors = [{"family": f, "initials": ". ".join(i) + "."} for f, i in re.findall(rf"({_FAM})\s([A-Z]{{1,4}})(?=[,.\s(])", m.group("a"))]
             rest = re.sub(r"^\(?(?:1[5-9]|20)\d\d[a-z]?\)?\.?\s*", "", m.group("rest").lstrip("( "))
@@ -593,11 +670,18 @@ def parse_numeric_entry(s: str) -> dict | None:
                    pages=unify_dashes(vv.group("pages")).replace(" ", ""), type="journal")
         return out
     out["title"] = re.sub(r"\s+", " ", out["title"]).strip().strip("\"“”")
+    ppm = re.search(r",?\s*pp?\.\s*([A-Za-z]?\d+(?:\s*[-–]\s*[A-Za-z]?\d+)?)", v)
+    if ppm:
+        v = v[:ppm.start()] + v[ppm.end():]
     vm = re.match(r"^(?:[Ii]n:?\s+)?(?P<src>[^0-9(]{2,160})[.,]?\s*(?P<vol>\d+)?\s*(?:\((?P<iss>[^)]{1,8})\))?"
                   r"(?:[\s,:]+\((?:1[5-9]|20)\d\d\))?[\s,:]*(?P<pages>[A-Za-z]?\d+\s*-\s*[A-Za-z]?\d+|\d{4,})?", unify_dashes(v))
     if vm and vm.group("src"):
         out["source"] = re.sub(r"\s*\.$", "", vm.group("src").strip().rstrip(".;,"))
         out["volume"], out["issue"], out["pages"] = vm.group("vol"), vm.group("iss"), vm.group("pages")
+        if out["issue"] and re.fullmatch(_YEAR + r"[a-z]?", out["issue"]):
+            out["issue"] = None  # '(2003)' is the year, not an issue
+        if ppm and not out["pages"]:
+            out["pages"] = unify_dashes(ppm.group(1)).replace(" ", "")
         if re.match(r"^[Ii]n:?\s", v) or re.search(r"\b(Proceedings|Conference|Workshop|editors?|eds?\.)\b", v):
             out["type"] = "chapter"
         elif vm.group("vol"):
@@ -645,6 +729,10 @@ def parse_reference(raw: str) -> dict:
     um = re.search(r"https?://\S+", s)
     r["url"] = um.group(0).rstrip(".") if um else None
     ym = REF_YEAR.search(s)
+    if ym and r.get("number") is not None:
+        tail = re.sub(r"https?://\S+|doi:\s*\S+", "", s[ym.end():], flags=re.I).strip(" .")
+        if len(tail) < 3 and parse_numeric_entry(s):
+            ym = None  # 'Ellis, R.: Title. Publisher (2003)': the year closes the entry (LNCS), not APA
     if ym and (ym.start() > 400 or re.search(r"\d", s[: ym.start()])):
         ym = None  # "(2015)" after a volume number (Elsevier numeric style) is not an APA author-date
     if not ym:
@@ -675,6 +763,12 @@ def parse_reference(raw: str) -> dict:
     else:
         r["year"] = "in press" + (("-" + ym.group("s3")) if ym.group("s3") else "")
     authors, ell = parse_authors_apa(s[: ym.start()])
+    if not authors or (len(authors) == 1 and authors[0].get("group") and "," in authors[0]["family"]):
+        fm = re.match(r"^\s*((?:(?:van|von|de|der|den|da|du|del|la|le)\s)*[A-ZÀ-ɏ][\w'’\-]+),\s+([A-ZÀ-ɏ][a-zà-ɏ]+)", s[: ym.start()])
+        if fm:  # given names written in full: wrong for APA (lc_style reports it), but the work is still identifiable
+            authors = [{"family": fm.group(1), "initials": fm.group(2)[0] + "."}]
+        elif authors and authors[0].get("group"):
+            pass
     r["authors"] = authors
     r["authors_truncated"] = ell
     rest = s[ym.end():].lstrip(". ").strip()
@@ -792,6 +886,8 @@ def extract_all(doc: dict) -> dict:
         cites = extract_latex(doc)
     elif mode == "numeric":
         cites = extract_numeric(doc["body"])
+        if not cites:  # no '[n]' citations: Vancouver-style '(1)', '(2,3)', '(4-6)'
+            cites = extract_numeric(doc["body"], paren=True, max_n=len(refs))
     else:
         cites, abbrevs = extract_author_date(doc["body"])
     for i, c in enumerate(cites):

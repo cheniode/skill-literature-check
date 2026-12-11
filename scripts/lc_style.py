@@ -1,4 +1,5 @@
-"""Rule-based APA 7 checks for reference-list entries (and BibTeX fields for LaTeX manuscripts).
+"""Rule-based reference-list checks: APA 7 here; IEEE, Vancouver, ACL, Springer LNCS and Chicago author-date in
+lc_styles.py (plus BibTeX fields for LaTeX manuscripts).
 
 Each finding: {reference_id, rule, severity, message}. Heuristic rules (e.g. sentence case) are
 reported as warnings so the agent/user can judge them; they are not certain errors.
@@ -197,8 +198,10 @@ def check_bib(refs: list[dict], latex: dict) -> list[dict]:
     return out
 
 
-def check_all(cit: dict, verify: dict | None, fmt: str, latex: dict | None = None) -> dict:
+def check_all(cit: dict, verify: dict | None, fmt: str, latex: dict | None = None, style: str = "apa7") -> dict:
     vmap = {v["id"]: v for v in (verify or {}).get("results", [])}
+    if style != "apa7":
+        return check_all_other(cit, vmap, fmt, latex, style)
     findings = []
     if cit["mode"] == "latex" and latex is not None and any(r.get("bibtype") for r in cit["references"]):
         findings += check_bib(cit["references"], latex)
@@ -218,15 +221,37 @@ def check_all(cit: dict, verify: dict | None, fmt: str, latex: dict | None = Non
     return {"style": "apa7", "findings": findings, "note": note}
 
 
+def check_all_other(cit: dict, vmap: dict, fmt: str, latex: dict | None, style: str) -> dict:
+    import lc_styles
+    findings = []
+    if cit["mode"] == "latex" and latex is not None and any(r.get("bibtype") for r in cit["references"]):
+        findings += lc_styles.check_bib(cit["references"], latex, style)
+        for r in cit["references"]:
+            v = vmap.get(r["id"])
+            if v and v.get("suggested_doi"):
+                findings.append(_f(r, "missing_doi", "warning", f"{r['key']}: the database lists doi = {{{v['suggested_doi']}}}; check it is the same work, then add it"))
+    else:
+        for r in cit["references"]:
+            findings += lc_styles.check_entry(r, fmt, vmap.get(r["id"]), style)
+        findings += lc_styles.check_list_level(cit["references"], cit["citations"], style, fmt)
+    note = "Italics cannot be checked from this format; check them visually." if fmt in ("pdf", "tex", "txt") else None
+    return {"style": style, "findings": findings, "note": note}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("citations_json")
     ap.add_argument("--verify")
     ap.add_argument("--doc", help="converted document JSON (for format/LaTeX info)")
     ap.add_argument("-o", "--out")
+    ap.add_argument("--style", default="apa7", help="apa7, ieee, vancouver, acl, lncs, chicago")
     a = ap.parse_args(argv)
     doc = read_json(a.doc) if a.doc else {"format": "txt"}
-    res = check_all(read_json(a.citations_json), read_json(a.verify) if a.verify else None, doc["format"], doc.get("latex"))
+    import lc_styles
+    style = "apa7" if a.style.lower().replace(" ", "") in ("apa", "apa7") else lc_styles.resolve(a.style)
+    if not style:
+        sys.exit(f"no rule set for style '{a.style}' (rule sets: apa7, {', '.join(lc_styles.STYLES)})")
+    res = check_all(read_json(a.citations_json), read_json(a.verify) if a.verify else None, doc["format"], doc.get("latex"), style)
     if a.out:
         write_json(a.out, res)
     else:

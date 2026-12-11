@@ -1,7 +1,7 @@
 """Run the whole literature check on one manuscript and write OUT_DIR/report.md (+ JSON files).
 
 Usage:
-  python3 lc_run.py MANUSCRIPT [--out-dir DIR] [--style apa7|other] [--fulltext-dir DIR] [--download-oa]
+  python3 lc_run.py MANUSCRIPT [--out-dir DIR] [--style apa7|ieee|vancouver|acl|lncs|chicago|other] [--fulltext-dir DIR] [--download-oa]
                     [--skip-verify] [--max-searches N] [--no-crossref] [--no-ocr]
 
 Steps: convert -> extract citations/references -> match -> verify (OpenAlex/Crossref) -> style -> pages -> report
@@ -23,6 +23,7 @@ import lc_pages  # noqa: E402
 import lc_export  # noqa: E402
 import lc_report  # noqa: E402
 import lc_style  # noqa: E402
+import lc_styles  # noqa: E402
 import lc_annotate  # noqa: E402
 import lc_verify  # noqa: E402
 from lc_common import home_dir, read_json, write_json  # noqa: E402
@@ -38,7 +39,7 @@ def main(argv=None):
     ap.add_argument("--out-dir")
     ap.add_argument("--no-annotate", action="store_true",
                     help="do not write the annotated copy of the manuscript (<name>.litcheck.<ext>)")
-    ap.add_argument("--style", default="apa7", help="apa7 (rule-based checks) or any other name (agent review)")
+    ap.add_argument("--style", default="apa7", help="apa7, ieee, vancouver, acl, lncs, chicago (rule-based checks), or any other name (agent review)")
     ap.add_argument("--fulltext-dir", help="folder with PDFs of cited works, for page-number checks")
     ap.add_argument("--download-oa", action="store_true", help="download open-access PDFs for page checks")
     ap.add_argument("--skip-verify", action="store_true")
@@ -82,7 +83,11 @@ def main(argv=None):
     log(f"   {len(cit['citations'])} citations, {len(cit['references'])} references, mode={cit['mode']}")
 
     log("3/6 Matching citations to references ...")
-    style = "apa7" if a.style.lower().replace(" ", "") in ("apa", "apa7") else a.style
+    style = "apa7" if a.style.lower().replace(" ", "") in ("apa", "apa7") else (lc_styles.resolve(a.style) or a.style)
+    guess, share = lc_styles.detect(cit["references"]) if cit["mode"] != "latex" else (None, 0)
+    if guess and share >= 0.6 and guess != style:
+        log(f"   NOTE: most reference entries look like {guess.upper() if len(guess) <= 4 else guess.capitalize()} "
+            f"style ({share:.0%}), but the style is '{style}'. If that is the required style, re-run with --style {guess}.")
     m = lc_match.match(cit, style)
     write_json(out / "match.json", m)
     log(f"   {m['summary']}")
@@ -102,13 +107,16 @@ def main(argv=None):
         log("4/6 Verification skipped (--skip-verify)")
         (out / "verify.json").unlink(missing_ok=True)
 
-    if style == "apa7" and cit["mode"] == "numeric":
-        log("5/6 APA 7 rules not applied: the manuscript uses numbered citations, which APA does not. "
-            "Name the citation style (--style) for the agent to review the reference format.")
+    rules = style == "apa7" or style in lc_styles.STYLES
+    name = "APA 7" if style == "apa7" else lc_styles.STYLES[style]["name"] if rules else style
+    want = "author-date" if style == "apa7" else lc_styles.STYLES[style]["mode"] if rules else None
+    if rules and cit["mode"] in ("numeric", "author-date") and cit["mode"] != want:
+        log(f"5/6 {name} rules not applied: the manuscript uses {cit['mode']} citations, but {name} uses {want} "
+            "citations. Check the required style (--style).")
         (out / "style.json").unlink(missing_ok=True)
-    elif style == "apa7":
-        log("5/6 Checking APA 7 formatting ...")
-        sty = lc_style.check_all(cit, ver, doc["format"], doc.get("latex"))
+    elif rules:
+        log(f"5/6 Checking {name} formatting ...")
+        sty = lc_style.check_all(cit, ver, doc["format"], doc.get("latex"), style)
         write_json(out / "style.json", sty)
     else:
         log(f"5/6 Style '{style}': no rule set; the agent reviews entries against the style guide.")

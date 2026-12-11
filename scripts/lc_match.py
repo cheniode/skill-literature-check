@@ -6,6 +6,7 @@ Findings (each {type, severity, message, citation_ids, reference_ids, suggestion
   ambiguous_citation   citation matches several entries                 (warning)
   year_mismatch        author found but different year (near miss)      (shown as suggestion)
   et_al_misuse / names_incomplete / ampersand_usage                     (APA 7 in-text style, warning)
+  year_comma / et_al_* (ACL, Chicago author-date), bracket_form (IEEE, LNCS)  (in-text style, warning)
 
 Usage: python3 lc_match.py citations.json [-o match.json] [--style apa7]
 """
@@ -130,6 +131,8 @@ def match_author_date(cites: list[dict], refs: list[dict], abbreviations: dict, 
             cited_by[r["id"]].append(c["id"])
         if style == "apa7" and len(same_year) == 1:
             findings += apa_intext_checks(c, same_year[0])
+        elif style in ("acl", "chicago") and len(same_year) == 1:
+            findings += ad_intext_checks(c, same_year[0], style)
     for r in refs:
         if not cited_by[r["id"]]:
             findings.append(_f("uncited_reference", "error",
@@ -172,6 +175,57 @@ def apa_intext_checks(c: dict, r: dict) -> list[dict]:
         rng = any(p[0] != p[1] for p in loc["pages"]) or len(loc["pages"]) > 1
         if rng and loc["raw"].lower().startswith("p.") or (not rng and loc["raw"].lower().startswith("pp.")):
             out.append(_f("page_label", "warning", f"Use 'p.' for one page and 'pp.' for a range: '{loc['raw']}'.", [c], [r]))
+    return out
+
+
+AD_STYLE = {"acl": {"name": "ACL", "etal_min": 3, "comma": True},
+            "chicago": {"name": "Chicago", "etal_min": 4, "comma": False}}
+
+
+def ad_intext_checks(c: dict, r: dict, style: str) -> list[dict]:
+    """In-text checks for author-date styles other than APA: ACL (natbib: 'Smith and Jones, 2019', 3+ authors
+    'et al.') and Chicago author-date ('Smith and Jones 2019, 45', no comma; 4+ authors 'et al.')."""
+    st, out = AD_STYLE[style], []
+    n = _n_authors(r)
+    if not r.get("authors") or r["authors"][0].get("group"):
+        return out
+    if c["et_al"] and n < st["etal_min"]:
+        out.append(_f("et_al_misuse", "warning", f"'et al.' used for a work with only {n} author{'s' if n != 1 else ''}: "
+                                                 f"{st['name']} names all authors of works with fewer than {st['etal_min']}.", [c], [r]))
+    elif not c["et_al"] and n >= st["etal_min"] and len(c["names"]) < n:
+        out.append(_f("et_al_missing", "warning", f"Work has {n} authors; {st['name']} cites it as "
+                                                  f"'{r['authors'][0]['family']} et al.'.", [c], [r]))
+    elif not c["et_al"] and 2 <= n < st["etal_min"] and len(c["names"]) < n:
+        out.append(_f("names_incomplete", "warning", f"Cite all {n} authors: "
+                                                     f"{', '.join(a['family'] for a in r['authors'][:n])}.", [c], [r]))
+    txt = c["authors_text"]
+    if "&" in txt:
+        out.append(_f("ampersand_usage", "warning", f"{st['name']} uses 'and' between author names, not '&'.", [c], [r]))
+    if c["kind"] == "parenthetical":
+        seg = c.get("segment") or c["raw"]
+        m = re.search(re.escape(txt) + r"(,?)\s*\(?" + re.escape(str(c["year"])[:4]), seg)
+        if m and st["comma"] and not m.group(1):
+            out.append(_f("year_comma", "warning", f"{st['name']} puts a comma between author and year: '({txt}, {c['year']})'.", [c], [r]))
+        elif m and not st["comma"] and m.group(1):
+            out.append(_f("year_comma", "warning", f"Chicago author-date has no comma between author and year: '({txt} {c['year']})'.", [c], [r]))
+    if style == "chicago" and c.get("quote") and not (c.get("locator") and (c["locator"].get("pages") or c["locator"].get("raw"))):
+        out.append(_f("quote_without_page", "error",
+                      f"Direct quotation (\"{c['quote'][:60]}...\") cited without a page number.", [c], [r]))
+    return out
+
+
+def numeric_form_checks(cites: list[dict], style: str) -> list[dict]:
+    """IEEE and LNCS cite with numbers in square brackets."""
+    out, seen = [], set()
+    if style not in ("ieee", "lncs"):
+        return out
+    for c in cites:
+        raw = c.get("raw", "")
+        if raw in seen or not raw or raw.lstrip().startswith("["):
+            continue
+        seen.add(raw)
+        out.append(_f("bracket_form", "warning", f"{'IEEE' if style == 'ieee' else 'LNCS'} cites with numbers in square "
+                                                 f"brackets, e.g. '[1]': found '{raw}'.", [c], []))
     return out
 
 
@@ -272,7 +326,9 @@ def match(cit: dict, style: str = "apa7", doc: dict | None = None) -> dict:
     mode = cit["mode"]
     if mode == "numeric":
         res = match_numeric(cit["citations"], cit["references"])
-        res["findings"] = _malformed_findings(cit["citations"]) + res["findings"]
+        res["findings"] = _malformed_findings(cit["citations"]) + res["findings"] + numeric_form_checks(cit["citations"], style)
+        if style in ("ieee", "vancouver", "lncs"):  # the style rules check the order (lc_styles.check_list_level)
+            res["findings"] = [f for f in res["findings"] if f["type"] != "numeric_order"]
     elif mode == "latex":
         nocite_all = any(c["key"] == "*" for c in cit["citations"])
         manual = any(r.get("raw", "").startswith("@") is False for r in cit["references"])
@@ -296,7 +352,8 @@ def main(argv=None):
     ap.add_argument("-o", "--out")
     ap.add_argument("--style", default="apa7")
     a = ap.parse_args(argv)
-    res = match(read_json(a.citations_json), a.style)
+    import lc_styles
+    res = match(read_json(a.citations_json), "apa7" if a.style.lower() in ("apa", "apa7") else (lc_styles.resolve(a.style) or a.style))
     if a.out:
         write_json(a.out, res)
     else:

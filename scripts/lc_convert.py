@@ -168,9 +168,22 @@ def _paras_from_text(text: str, loc_prefix: str = "para"):
             if not rest:
                 continue
             lines = rest
-        paras.append({"text": "\n".join(lines), "is_heading": False, "loc": f"{loc_prefix} {i + 1}",
-                      "italic": re.findall(r"(?<![*\w])[*_]([^*_\n]+)[*_](?![*\w])", "\n".join(lines)),
-                      "hanging_indent": None})
+        # a numbered or bulleted list without blank lines between items ('[1] ...\n[2] ...'): one paragraph per item
+        item = re.compile(r"^\s*(?:\[\d{1,3}\]|\d{1,3}\.|[-*+])\s+\S")
+        if len(lines) >= 2 and item.match(lines[0]) and sum(1 for ln in lines if item.match(ln)) >= 2:
+            groups = []
+            for ln in lines:
+                if item.match(ln) or not groups:
+                    groups.append([ln])
+                else:
+                    groups[-1].append(ln)
+            chunks = ["\n".join(g) for g in groups]
+        else:
+            chunks = ["\n".join(lines)]
+        for t in chunks:
+            paras.append({"text": t, "is_heading": False, "loc": f"{loc_prefix} {i + 1}",
+                          "italic": re.findall(r"(?<![*\w])[*_]([^*_\n]+)[*_](?![*\w])", t),
+                          "hanging_indent": None})
     return paras
 
 

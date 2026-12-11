@@ -129,9 +129,12 @@ def render(out_dir: str | Path) -> str:
                  "non-English works. Confirm red items in a library catalogue before deleting them._\n")
 
     # ------------------------------------------------ style
-    L.append("## 3. Citation style (APA 7)\n")
+    import lc_styles
+    sname = None if sty is None else "APA 7" if sty.get("style", "apa7") == "apa7" else lc_styles.STYLES.get(sty["style"], {}).get("name", sty["style"])
+    L.append(f"## 3. Citation style ({sname or 'no rule set'})\n")
     if sty is None:
-        L.append("Style check not run (style other than APA 7 – the agent reviews entries against the style guide).\n")
+        L.append("Style check not run (no rule set for this style, or the citation mode does not fit it – the agent "
+                 "reviews entries against the style guide).\n")
     else:
         if sty.get("note"):
             L.append(f"> {sty['note']}\n")

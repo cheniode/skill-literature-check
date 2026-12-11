@@ -3,6 +3,7 @@
 Usage: python3 run_tests.py [--live] [--json]
 """
 import argparse
+import contextlib
 import json
 import os
 import sys
@@ -13,6 +14,7 @@ FEATURES = {
     "test_extract": "In-text citation extraction",
     "test_match": "Citation <-> reference matching",
     "test_style": "Reference parsing and APA 7 style rules",
+    "test_styles": "IEEE, Vancouver, ACL, Springer LNCS and Chicago author-date rules",
     "test_verify_offline": "Fabricated-reference detection logic",
     "test_convert": "Format conversion (Markdown, DOCX, LaTeX, PDF, OCR)",
     "test_pages": "Page-number checks",
@@ -57,7 +59,7 @@ def run(live: bool) -> dict:
         if mod == "test_live" and not live:
             continue
         suite.addTests(loader.loadTestsFromName(mod))
-    with open(os.devnull, "w") as devnull:
+    with open(os.devnull, "w") as devnull, contextlib.redirect_stdout(devnull):  # stdout carries only the JSON
         runner = unittest.TextTestRunner(stream=devnull, resultclass=Collect, verbosity=0)
         res = runner.run(suite)
     features = {}

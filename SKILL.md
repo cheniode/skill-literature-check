@@ -1,6 +1,6 @@
 ---
 name: literature-check
-description: Check a manuscript's citations and reference list before submission. Verifies that every in-text citation has a reference entry and every entry is cited, checks every reference against literature databases (OpenAlex first, then Crossref and doi.org) to catch fabricated, AI-hallucinated or mis-described references, checks reference formatting against the required style (rule-based APA 7), and checks the page numbers given in citations against the full text, listing the ones the user must check by hand when no full text is available. Works with .docx, LaTeX (.tex + .bib), PDF (including scanned PDFs via an OCR model) and Markdown. Use whenever someone wants to check, audit, proofread or verify references, citations, a bibliography or reference list, or to find fake, missing, uncited or wrongly formatted references, even if they only mention one of these checks.
+description: Check a manuscript's citations and reference list before submission. Verifies that every in-text citation has a reference entry and every entry is cited, checks every reference against literature databases (OpenAlex first, then Crossref and doi.org) to catch fabricated, AI-hallucinated or mis-described references, checks reference formatting against the required style (rule-based APA 7, IEEE, Vancouver, ACL, Springer LNCS and Chicago author-date; other styles reviewed by the agent), and checks the page numbers given in citations against the full text, listing the ones the user must check by hand when no full text is available. Works with .docx, LaTeX (.tex + .bib), PDF (including scanned PDFs via an OCR model) and Markdown. Use whenever someone wants to check, audit, proofread or verify references, citations, a bibliography or reference list, or to find fake, missing, uncited or wrongly formatted references, even if they only mention one of these checks.
 ---
 
 # Literature check
@@ -30,14 +30,14 @@ This step checks that the current harness can run the skill. Harnesses include C
    - network access to OpenAlex, Crossref and doi.org
    - the OpenAlex budget and API key
    - PDF text extraction and the OCR model
-   - the **whole test suite**: citation extraction, matching, style rules, fabricated-reference detection, format conversion including OCR, page checks, plus a few live database tests costing about $0.003
+   - a **smoke test**, which takes a few seconds: the real pipeline runs once on a published PDF and once on a Word manuscript, and two real references are looked up live (one free DOI lookup, one title search costing $0.001)
 
-   Later runs do a quick check of the network, key and budget only, plus a daily check for a newer version of the skill. Use `--full` to force a full check. If the state folder is not writable, which happens in some sandboxes, set `LITCHECK_HOME=<a writable folder>` for all commands.
+   Later runs do a quick check of the network, key and budget only, plus a daily check for a newer version of the skill. Use `--full` to force a full check. The whole test suite (`tests/run_tests.py`, about a minute) is for development; run it only when the user asks, or when the smoke test fails and you need to find out which feature is affected: `--full --test-suite`. If the state folder is not writable, which happens in some sandboxes, set `LITCHECK_HOME=<a writable folder>` for all commands.
 3. Read the JSON and act on it:
    - **`status: ok`**: tell the user in one line that the environment is ready, then continue.
    - **`status: warn` or `fail`**: before going on, show the user a short list of the problems and what each one means for the results. Take the `impact` field of each check whose status is not `pass`. For example:
-     - a skipped OCR test means scanned PDFs can't be read
-     - a failed live test means the database verification may be unreliable
+     - a missing OCR model means scanned PDFs can't be read
+     - a failed live smoke test means the database verification may be unreliable
      - an unreachable network means references cannot be verified
 
      Then **ask whether to continue**. Do not continue without confirmation when `status` is `fail`, or when any `tests:*` check failed (as opposed to skipped).
@@ -67,7 +67,7 @@ This step checks that the current harness can run the skill. Harnesses include C
 
 Ask only for what you don't already know:
 - **The manuscript file**: .docx, .tex (with its .bib in the same folder), .pdf, .md or .txt. Legacy .doc files must be saved as .docx first.
-- **The required citation style.** If the user doesn't say, assume APA 7 and say so. Only APA 7 has automatic rules. For any other style, see step 3.
+- **The required citation style.** If the user doesn't say, assume APA 7 and say so. Automatic rules exist for APA 7, IEEE, Vancouver (NLM/ICMJE), ACL, Springer LNCS and Chicago author-date; pass the name with `--style` (common names work, e.g. "Chicago author-date", "springer lncs", "EMNLP"). If the run prints a NOTE that the entries look like another style, ask the user which one is required. For any other style, see step 3.
 - **For page-number checks**:
   - a folder of PDFs of the cited works, if the user has one (`--fulltext-dir`)
   - whether open-access PDFs may be downloaded automatically (`--download-oa`). This is free, but publishers sometimes block it.
@@ -75,7 +75,7 @@ Ask only for what you don't already know:
 ## Step 2: Run the check
 
 ```bash
-python3 SKILL_DIR/scripts/lc_run.py <manuscript> [--style apa7] [--fulltext-dir <dir>] [--download-oa] [--out-dir <dir>]
+python3 SKILL_DIR/scripts/lc_run.py <manuscript> [--style apa7|ieee|vancouver|acl|lncs|chicago|<other>] [--fulltext-dir <dir>] [--download-oa] [--out-dir <dir>]
 ```
 The script writes `<manuscript-name>_litcheck/` next to the manuscript, or to `--out-dir`. That folder holds the report plus the intermediate JSON files: document, citations, match, verify, style and pages.
 
@@ -88,7 +88,7 @@ The individual steps can also be run on their own. Each script has `--help`:
 - `lc_citations.py`: extract citations and parse references
 - `lc_match.py`
 - `lc_verify.py`
-- `lc_style.py`
+- `lc_style.py`: APA 7 rules; `lc_styles.py`: IEEE, Vancouver, ACL, Springer LNCS and Chicago author-date rules
 - `lc_pages.py`
 - `lc_report.py`: write the detailed report on request (`--format auto md docx tex html pdf`); also builds `summary.txt`
 - `lc_export.py`: convert `report.md` to another format
@@ -117,8 +117,8 @@ Read `summary.txt`, and look up details in the JSON files as needed. Then do the
 
    Before calling an entry fabricated, check that the parsing in `citations.json` is right: title, authors and year. Say "not found in OpenAlex or Crossref", not "fake". Books, theses, reports, non-English works and very recent papers are covered less well.
 3. **Extraction sanity check.** Skim the manuscript for citation forms the extractor may have missed. Examples are footnote citations, "Smith's 2019 study" with no parentheses, and numeric citations inside an author-date paper. Compare what you see with `citations.json`, and mention anything missing.
-4. **Other styles** (Chicago, Harvard, Vancouver, IEEE, MLA, a journal's house style): no automatic rules exist for these. Review each entry in `citations.json` against the style guide yourself and report problems in the same table format. The matching, verification and page checks still run.
-5. **LaTeX**: BibTeX or biber prints only cited entries, so unused `.bib` entries are listed as info, not errors. The style check covers the bibliography style (biblatex-apa is expected for APA) and the `.bib` fields. Suggest DOI fields from `verify.json`.
+4. **Other styles** (Harvard, MLA, Chicago notes-bibliography, a journal's house style): no automatic rules exist for these. Review each entry in `citations.json` against the style guide yourself and report problems in the same table format. The matching, verification and page checks still run.
+5. **LaTeX**: BibTeX or biber prints only cited entries, so unused `.bib` entries are listed as info, not errors. The style check covers the bibliography style (e.g. biblatex-apa for APA, IEEEtran, acl_natbib, splncs04) and the `.bib` fields, because BibTeX formats the entries. Suggest DOI fields from `verify.json`.
 
 ## Step 4: Report to the user
 
@@ -143,4 +143,4 @@ Do not paste long tables or list every finding. The annotated copy holds the det
 - **Data sent out**: the text of reference entries, plus titles and DOIs, goes to OpenAlex, Crossref and doi.org. The body of the manuscript is never sent. If `--download-oa` is used, PDFs are fetched from open-access hosts.
 - **Costs (OpenAlex, Dec 2026)**: DOI lookups are free. A title search costs $0.001. One search is needed for each reference without a working DOI, so a 60-reference paper costs at most about $0.06. The budget resets at midnight UTC.
 - **OCR**: pages without a text layer are read by RapidOCR. It runs PaddleOCR PP-OCR models (about 15 MB) with ONNX Runtime on the CPU, so no GPU is needed. Pages read by OCR are listed in the report, because OCR text can contain errors.
-- **What the scripts check**: see `references/apa7-checks.md` for the APA 7 rules that are automated and the ones left to the agent or the user.
+- **What the scripts check**: see `references/apa7-checks.md` (APA 7) and `references/other-styles-checks.md` (IEEE, Vancouver, ACL, LNCS, Chicago) for the rules that are automated and the ones left to the agent or the user.
