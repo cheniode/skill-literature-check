@@ -335,6 +335,30 @@ def clean_doi(s: str | None) -> str | None:
     return m.group(0).rstrip(".,;)]}").lower()
 
 
+DATA_SUBDIR = ".data"
+
+
+def data_dir(out_dir: str | Path, create: bool = False) -> Path:
+    """Where a run keeps its work files (JSON results, summary.txt, report.md): a hidden subfolder of the
+    output folder, so that the user sees only the annotated copy and the reports they asked for.
+    Output folders written by version 1.1.0 or earlier (files directly in OUT_DIR) are still read."""
+    out_dir = Path(out_dir)
+    d = out_dir / DATA_SUBDIR
+    if create:
+        d.mkdir(parents=True, exist_ok=True)
+        if os.name == "nt":  # dot folders are not hidden on Windows
+            try:
+                import subprocess
+
+                subprocess.run(["attrib", "+h", str(d)], capture_output=True, check=False)
+            except OSError:
+                pass
+        return d
+    if not d.is_dir() and (out_dir / "document.json").exists():
+        return out_dir
+    return d
+
+
 def write_json(path: str | Path, obj) -> None:
     Path(path).write_text(json.dumps(obj, indent=2, ensure_ascii=False))
 

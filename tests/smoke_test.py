@@ -64,8 +64,8 @@ def run_pipeline(case_id: str, which: str) -> list:
             return [("run", "error", f"lc_run.py exit code {p.returncode}: {(p.stderr or p.stdout)[-400:]}")]
         out.append(("run", "pass", ""))
         try:
-            cit = json.loads((od / "citations.json").read_text())
-            m = json.loads((od / "match.json").read_text())
+            cit = json.loads((od / ".data" / "citations.json").read_text())
+            m = json.loads((od / ".data" / "match.json").read_text())
         except Exception as e:  # noqa: BLE001
             return out + [("outputs", "error", f"result files missing or unreadable: {e}")]
         nref, ncit = len(cit["references"]), len(cit["citations"])
@@ -81,7 +81,7 @@ def run_pipeline(case_id: str, which: str) -> list:
         else:
             ok = nref >= 10 and ncit >= 10
             out.append(("extraction", "pass" if ok else "fail", "" if ok else f"only {nref} references and {ncit} citations found"))
-        ok = (od / "summary.txt").is_file() and (od / "style.json").is_file()
+        ok = (od / ".data" / "summary.txt").is_file() and (od / ".data" / "style.json").is_file()
         out.append(("summary", "pass" if ok else "fail", "" if ok else "summary.txt or style.json not written"))
         if src.suffix != ".pdf":  # annotated PDF copies need pypdf; Word, LaTeX and Markdown need nothing extra
             ok = any(od.glob(f"{src.stem}.litcheck.*"))

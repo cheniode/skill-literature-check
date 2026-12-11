@@ -38,6 +38,12 @@ class TestAnnotateDocx(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.out, ignore_errors=True)
 
+    def test_user_sees_only_deliverables(self):
+        # work files (JSON, summary.txt, report.md source) live in the hidden .data subfolder
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), [".data", "manuscript.litcheck.docx", "report.md"])
+        self.assertTrue((self.out / ".data" / "summary.txt").is_file())
+        self.assertTrue((self.out / ".data" / "citations.json").is_file())
+
     def test_valid_and_complete(self):
         self.assertTrue(self.ann.exists())
         with zipfile.ZipFile(self.ann) as z:

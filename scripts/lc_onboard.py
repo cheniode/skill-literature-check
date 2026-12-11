@@ -234,6 +234,12 @@ def check_pdf_support(r: Report):
     else:
         r.add("pdf_text", "warn", "No PDF text extractor.",
               "PDF manuscripts and full-text page checks will not work. Fix: `pip install pypdf` (or install poppler-utils).")
+    if _has("pypdf"):
+        r.add("pdf_annotate", "pass", "pypdf available (annotated copies of PDF manuscripts)")
+    else:
+        r.add("pdf_annotate", "warn", "pypdf not installed.",
+              "For PDF manuscripts the annotated copy (highlights and notes in the PDF) cannot be written; "
+              "the summary and the other checks still work. Fix: `lc_onboard.py --install-deps`.")
     from lc_ocr import available
 
     ok, msg = available()

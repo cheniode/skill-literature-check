@@ -12,7 +12,7 @@ Formats (the copy keeps the input's format; the original file is never changed):
   .md    <mark> + footnotes for problems, <!-- --> notes for passed items
   .pdf   highlight annotations with pop-up notes (needs pypdf)
 
-Usage: python3 lc_annotate.py OUT_DIR      (OUT_DIR from lc_run.py; writes OUT_DIR/<name>.litcheck.<ext>)
+Usage: python3 lc_annotate.py OUT_DIR      (OUT_DIR from lc_run.py, results in OUT_DIR/.data; writes OUT_DIR/<name>.litcheck.<ext>)
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lc_common import read_json  # noqa: E402
+from lc_common import data_dir, read_json  # noqa: E402
 
 AUTHOR = "Literature check"
 LEVELS = ["ok", "manual", "warning", "error"]  # increasing severity
@@ -75,6 +75,7 @@ def _record(m: dict | None) -> str:
 
 def assess(out_dir: Path) -> dict:
     """Per citation and per reference: level ('ok'|'manual'|'warning'|'error') and note lines."""
+    out_dir = data_dir(out_dir)
     cit = read_json(out_dir / "citations.json")
     mt = read_json(out_dir / "match.json")
     ver = read_json(out_dir / "verify.json") if (out_dir / "verify.json").exists() else None
@@ -866,7 +867,7 @@ def annotate_pdf(src: Path, dst: Path, an: dict) -> dict:
 # =========================================================================== entry point
 def annotate(out_dir: Path, log=print) -> Path | None:
     out_dir = Path(out_dir)
-    doc = read_json(out_dir / "document.json")
+    doc = read_json(data_dir(out_dir) / "document.json")
     src = Path(doc["source"])
     fmt = doc["format"]
     an = assess(out_dir)

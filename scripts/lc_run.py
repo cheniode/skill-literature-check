@@ -26,7 +26,7 @@ import lc_style  # noqa: E402
 import lc_styles  # noqa: E402
 import lc_annotate  # noqa: E402
 import lc_verify  # noqa: E402
-from lc_common import home_dir, read_json, write_json  # noqa: E402
+from lc_common import data_dir, home_dir, read_json, write_json  # noqa: E402
 
 
 def log(*a, **k):
@@ -58,6 +58,7 @@ def main(argv=None):
         return 2
     out = Path(a.out_dir) if a.out_dir else ms.parent / f"{ms.stem}_litcheck"
     out.mkdir(parents=True, exist_ok=True)
+    dd = data_dir(out, create=True)  # work files (JSON, summary.txt) go here, hidden from the user
     state = home_dir() / "onboarding.json"
     if not state.exists():
         log("WARNING: onboarding has not been run in this environment (python3 lc_onboard.py).")
@@ -73,13 +74,13 @@ def main(argv=None):
     except SystemExit as e:
         log(str(e))
         return 2
-    write_json(out / "document.json", doc)
+    write_json(dd / "document.json", doc)
     for w in doc["warnings"]:
         log("   warning:", w)
 
     log("2/6 Extracting citations and reference entries ...")
     cit = lc_citations.extract_all(doc)
-    write_json(out / "citations.json", cit)
+    write_json(dd / "citations.json", cit)
     log(f"   {len(cit['citations'])} citations, {len(cit['references'])} references, mode={cit['mode']}")
 
     log("3/6 Matching citations to references ...")
@@ -89,7 +90,7 @@ def main(argv=None):
         log(f"   NOTE: most reference entries look like {guess.upper() if len(guess) <= 4 else guess.capitalize()} "
             f"style ({share:.0%}), but the style is '{style}'. If that is the required style, re-run with --style {guess}.")
     m = lc_match.match(cit, style)
-    write_json(out / "match.json", m)
+    write_json(dd / "match.json", m)
     log(f"   {m['summary']}")
 
     ver = None
@@ -101,11 +102,11 @@ def main(argv=None):
             only = {rid for rid, cs in m["cited_by"].items() if cs}
         ver = lc_verify.verify_all(cit, use_crossref=not a.no_crossref, max_searches=a.max_searches,
                                    only_ids=only, log=log)
-        write_json(out / "verify.json", ver)
+        write_json(dd / "verify.json", ver)
         log(f"   {ver['counts']}  (OpenAlex searches: {ver['openalex_searches']}, ~${ver['openalex_spent_usd']})")
     else:
         log("4/6 Verification skipped (--skip-verify)")
-        (out / "verify.json").unlink(missing_ok=True)
+        (dd / "verify.json").unlink(missing_ok=True)
 
     rules = style == "apa7" or style in lc_styles.STYLES
     name = "APA 7" if style == "apa7" else lc_styles.STYLES[style]["name"] if rules else style
@@ -113,18 +114,18 @@ def main(argv=None):
     if rules and cit["mode"] in ("numeric", "author-date") and cit["mode"] != want:
         log(f"5/6 {name} rules not applied: the manuscript uses {cit['mode']} citations, but {name} uses {want} "
             "citations. Check the required style (--style).")
-        (out / "style.json").unlink(missing_ok=True)
+        (dd / "style.json").unlink(missing_ok=True)
     elif rules:
         log(f"5/6 Checking {name} formatting ...")
         sty = lc_style.check_all(cit, ver, doc["format"], doc.get("latex"), style)
-        write_json(out / "style.json", sty)
+        write_json(dd / "style.json", sty)
     else:
         log(f"5/6 Style '{style}': no rule set; the agent reviews entries against the style guide.")
-        (out / "style.json").unlink(missing_ok=True)
+        (dd / "style.json").unlink(missing_ok=True)
 
     log("6/6 Checking page numbers ...")
     pg = lc_pages.check_pages(cit, m, ver or {}, a.fulltext_dir, a.download_oa)
-    write_json(out / "pages.json", pg)
+    write_json(dd / "pages.json", pg)
     log(f"   {pg['counts']}")
 
     ann = None
@@ -134,15 +135,15 @@ def main(argv=None):
         except Exception as e:  # noqa: BLE001  (never fail the run because of the copy)
             log(f"   annotated copy failed: {e}")
     summary = lc_report.brief(out)
-    (out / "summary.txt").write_text(summary)
+    (dd / "summary.txt").write_text(summary)
     written = []
     fmts = [f for f in a.report_format if f != "none"]
     if fmts:
-        (out / "report.md").write_text(lc_report.render(out))
+        (dd / "report.md").write_text(lc_report.render(out))
         fmts = [lc_export.DEFAULT_FOR_INPUT.get(doc["format"], "md") if f == "auto" else f for f in fmts]
         for f in dict.fromkeys(fmts):
             try:
-                written.append(lc_export.export(out / "report.md", f))
+                written.append(lc_export.export(dd / "report.md", f, out / f"report.{f}"))
             except RuntimeError as e:
                 log(f"   could not write the {f} report: {e}")
     log(f"Done in {time.time() - t0:.1f}s")
@@ -151,7 +152,7 @@ def main(argv=None):
         log(line)
     log("")
     log(f"Full report on request: python3 {Path(__file__).parent / 'lc_report.py'} {out} --format auto|md|docx|tex|html|pdf")
-    for p in ([ann] if ann else []) + [out / "summary.txt"] + written:
+    for p in ([ann] if ann else []) + [dd / "summary.txt"] + written:
         print(str(p))
     return 0
 

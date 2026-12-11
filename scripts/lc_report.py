@@ -1,7 +1,7 @@
 """Render the full report (on request) from the JSON results in an output directory.
 The default output of a run is the annotated copy of the manuscript plus a brief summary (summary.txt, see brief()).
 
-Agent judgements on paraphrase page checks can be added in OUT_DIR/judgements.json:
+Agent judgements on paraphrase page checks can be added in OUT_DIR/.data/judgements.json:
   {"C12": {"verdict": "supported" | "not_supported" | "unclear", "note": "..."}}
 then re-run:  python3 lc_report.py OUT_DIR
 """
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lc_common import read_json  # noqa: E402
+from lc_common import data_dir, read_json  # noqa: E402
 
 VERDICT_ORDER = ["doi_not_registered", "not_found", "author_mismatch", "doi_mismatch", "uncertain",
                  "verified_with_issues", "skipped", "not_checkable", "verified"]
@@ -31,7 +31,7 @@ SEV = {"error": "🔴", "warning": "🟡", "info": "ℹ️"}
 
 
 def _load(d: Path, name):
-    p = d / name
+    p = data_dir(d) / name
     return read_json(p) if p.exists() else None
 
 
@@ -286,13 +286,13 @@ def main(argv=None):
     import lc_export
 
     md = render(a.out_dir)
-    mdp = Path(a.out_dir) / "report.md"
+    mdp = data_dir(a.out_dir, create=True) / "report.md"
     mdp.write_text(md)
     doc = _load(Path(a.out_dir), "document.json") or {}
     for f in dict.fromkeys(a.format):
         f = lc_export.DEFAULT_FOR_INPUT.get(doc.get("format"), "md") if f == "auto" else f
         try:
-            print(str(lc_export.export(mdp, f)))
+            print(str(lc_export.export(mdp, f, Path(a.out_dir) / f"report.{f}")))
         except (RuntimeError, KeyError) as e:
             print(f"{f}: {e}", file=sys.stderr)
 

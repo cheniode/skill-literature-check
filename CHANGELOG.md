@@ -2,6 +2,11 @@
 
 Newest first. Each release bumps `VERSION`. Users are told about updates during onboarding (Step 0).
 
+## 1.2.0 (2026-12-11)
+
+- The output folder `<name>_litcheck/` now holds only what the user needs: the annotated copy and any report they asked for. The JSON results and `summary.txt` are in its hidden subfolder `.data/`. Output folders from earlier versions can still be read.
+- Onboarding warns when pypdf is missing (`pdf_annotate`): without it, PDF manuscripts get no annotated copy. Previously this went unnoticed when `pdftotext` was installed.
+
 ## 1.1.0 (2026-12-11)
 
 - Automatic style rules for IEEE, Vancouver, ACL, Springer LNCS and Chicago author-date (`--style ieee|vancouver|acl|lncs|chicago`; common names such as "Chicago author-date" or "EMNLP" work too), including in-text checks and the LaTeX bibliography style.

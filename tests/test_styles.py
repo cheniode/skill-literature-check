@@ -87,9 +87,9 @@ class TestFixtures(unittest.TestCase):
     def check(self, style):
         exp = self.EXPECTED[style]
         out = run(STYLES / f"{style}.md", style)
-        sty = json.loads((out / "style.json").read_text())
-        m = json.loads((out / "match.json").read_text())
-        cit = json.loads((out / "citations.json").read_text())
+        sty = json.loads((out / ".data" / "style.json").read_text())
+        m = json.loads((out / ".data" / "match.json").read_text())
+        cit = json.loads((out / ".data" / "citations.json").read_text())
         shutil.rmtree(out, ignore_errors=True)
         for r in cit["references"]:
             got = {f["rule"] for f in sty["findings"] if f["reference_id"] == r["id"]}
@@ -121,7 +121,7 @@ class TestRealPapers(unittest.TestCase):
 
     def findings(self, paper, style):
         out = run(PAPERS / paper / "original.pdf", style)
-        sty = json.loads((out / "style.json").read_text())
+        sty = json.loads((out / ".data" / "style.json").read_text())
         shutil.rmtree(out, ignore_errors=True)
         return sty["findings"]
 

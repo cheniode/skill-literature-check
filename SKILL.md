@@ -59,7 +59,7 @@ This step checks that the current harness can run the skill. Harnesses include C
      - *429*: too many requests today. Use the manual route.
 
      **Where the key is stored**: `SKILL_DIR/config/openalex.json`, with file mode 600, inside a folder whose `.gitignore` excludes everything. If the skill folder is read-only, the key goes to `$LITCHECK_HOME/config.json` instead. An `OPENALEX_API_KEY` environment variable takes precedence over both. Never echo the key in chat, and remind the user not to share or commit the skill folder's `config/` directory.
-   - **Missing PDF/OCR packages** (`pdf_text` or `ocr` warnings): this only matters for PDF input or full-text page checks. Ask the user before installing anything, then run `python3 SKILL_DIR/scripts/lc_onboard.py --install-deps`. It installs pypdf, rapidocr and onnxruntime, into a private venv if the system Python is locked, and then re-runs the full check.
+   - **Missing PDF/OCR packages** (`pdf_text`, `pdf_annotate` or `ocr` warnings): this only matters for PDF input or full-text page checks. Without pypdf (`pdf_annotate`), PDF manuscripts get no annotated copy. Ask the user before installing anything, then run `python3 SKILL_DIR/scripts/lc_onboard.py --install-deps`. It installs pypdf, rapidocr and onnxruntime, into a private venv if the system Python is locked, and then re-runs the full check.
    - **`update.behind` > 0** (check `skill_update`): a newer version of the skill has been published. Tell the user in one or two lines: the installed and the latest version, and the main points of `update.changes`. Ask whether to update now. If they agree, run the command in the check's `impact` (`git -C SKILL_DIR pull --ff-only`), then re-run onboarding, which does a full check with the new version. If `update.local_changes` is true, warn that the skill folder has local edits, and never discard them (no `reset`, no `stash` without asking). If they decline, continue with the installed version. An available update is not a problem and does not need confirmation to continue. The check runs at most once a day; `--check-update` forces it.
    - **No network to the databases**: tell the user which hosts must be allowed: `api.openalex.org`, `api.crossref.org`, `doi.org`, plus publisher sites for open-access PDFs.
 
@@ -77,11 +77,11 @@ Ask only for what you don't already know:
 ```bash
 python3 SKILL_DIR/scripts/lc_run.py <manuscript> [--style apa7|ieee|vancouver|acl|lncs|chicago|<other>] [--fulltext-dir <dir>] [--download-oa] [--out-dir <dir>]
 ```
-The script writes `<manuscript-name>_litcheck/` next to the manuscript, or to `--out-dir`. That folder holds the report plus the intermediate JSON files: document, citations, match, verify, style and pages.
+The script writes `<manuscript-name>_litcheck/` next to the manuscript, or to `--out-dir`. That folder is for the user: it holds only the annotated copy and any report they ask for. The work files are in its hidden subfolder `.data/` (`<out-dir>/.data/`): `summary.txt` and the JSON results (document, citations, match, verify, style, pages). Below, `citations.json`, `verify.json` etc. mean the files in `.data/`. Don't point the user to these files; tell them what they say.
 
 **Annotated copy.** The run also writes a copy of the manuscript with a note on every in-text citation and reference entry, in the manuscript's own format: `<name>.litcheck.docx|tex|md|pdf` in the output folder. The original is never changed. Passed items get a "Check passed" note and no highlight. Problems are highlighted (red: problem, yellow: please check, blue: check by hand), and the note lists each issue. Word: real Word comments. LaTeX: `% LITCHECK LCn` comment lines in the source, problems coloured and numbered `[LCn]` in the PDF, with a notes list at the end; `.bib` files get an annotated copy. Markdown: `<mark>` plus footnotes. PDF: highlight annotations with pop-up notes (needs pypdf). Use `--no-annotate` to skip it.
 
-**Output.** The run writes the annotated copy and `summary.txt`, a short plain-text summary (also printed at the end of the run). No full report is written by default. On request, `python3 SKILL_DIR/scripts/lc_report.py <out-dir> --format auto` writes it in the manuscript's format (Word → Word, LaTeX → LaTeX, PDF → Word), or as `md docx tex html pdf`. PDF export needs LaTeX or LibreOffice. The JSON files in the output folder (`citations.json`, `match.json`, `verify.json`, `style.json`, `pages.json`) hold every detail. The run is quick. Database responses are cached, so re-runs are free.
+**Output.** The run writes the annotated copy and `.data/summary.txt`, a short plain-text summary (also printed at the end of the run). No full report is written by default. On request, `python3 SKILL_DIR/scripts/lc_report.py <out-dir> --format auto` writes it in the manuscript's format (Word → Word, LaTeX → LaTeX, PDF → Word), or as `md docx tex html pdf`. PDF export needs LaTeX or LibreOffice. The JSON files in `.data/` (`citations.json`, `match.json`, `verify.json`, `style.json`, `pages.json`) hold every detail. The run is quick. Database responses are cached, so re-runs are free.
 
 The individual steps can also be run on their own. Each script has `--help`:
 - `lc_convert.py`: format to JSON
@@ -104,7 +104,7 @@ Read `summary.txt`, and look up details in the JSON files as needed. Then do the
    - `cited_page_text`: the text of the cited page
    - `best_matching_pages`: pages ranked by keyword overlap
 
-   Read the claim and the page text, and decide whether the page supports the claim. Write your verdicts to `<out-dir>/judgements.json` in this form, then update the annotated copy with `python3 SKILL_DIR/scripts/lc_annotate.py <out-dir>` (your verdicts appear in its notes, marked as the agent's judgement):
+   Read the claim and the page text, and decide whether the page supports the claim. Write your verdicts to `<out-dir>/.data/judgements.json` in this form, then update the annotated copy with `python3 SKILL_DIR/scripts/lc_annotate.py <out-dir>` (your verdicts appear in its notes, marked as the agent's judgement):
    ```json
    {"C12": {"verdict": "supported", "note": "p. 247 states sleep improves consolidation in older adults"}}
    ```
