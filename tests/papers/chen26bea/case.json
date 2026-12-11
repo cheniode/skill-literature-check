@@ -1,0 +1,158 @@
+{
+ "id": "chen26bea",
+ "paper": {
+  "title": "How AI (and I) won the shared task: Vibe and agentic coding solutions for practical machine learning problems",
+  "authors": "Chen, X.",
+  "year": 2026,
+  "venue": "Proceedings of the 21st Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2026)",
+  "doi": null,
+  "license": "CC BY 4.0 (ACL Anthology)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 11,
+  "min_citations": 13,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{lee2025} ('Yoonhwan Lee and Sun Huh. 2025. How can clinicians leverage vibe codin…')",
+   "why": "\\cite{lee2025} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "lee2025"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{kumar2025,roychoudhury2025} changed to \\citep{kumar2025,rocyhoudhury2025}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "rocyhoudhury2025"
+    ],
+    "uncited_key": [
+     "roychoudhury2025"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "\\citet{schmitt2021,schmitt2024} changed to \\citet{schmitt2021}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "schmitt2024"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Yuan' replaced by 'Andersson' in \\bibitem{yuan2025}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Jun Andersson, Kevin Miao, Heyin Oh, Isaac Walker, Zhouyang ",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{kowalczyk2021} 'Sofia Kowalczyk and Haruto Osei. 2021. Teacher-mediated feedback on vocabulary uptake in adolescent learners: A design-based study. Journal of Applied Language Analytics, 10(3):97–116.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{kowalczyk2021}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Sofia Kowalczyk and Haruto Osei. 2021. Teacher-mediated feed",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citet{skidmore2025} changed to \\citet[p.~199]{skidmore2025} (the work spans pp. 160–174)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 199",
+     "status": "out_of_range",
+     "key": "skidmore2025"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citep{laufer2004} changed to \\citep[][p.~400]{laufer2004}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 400",
+     "status": "manual_check_required",
+     "key": "laufer2004"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{dunn2024}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "dunn2024"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{schmitt2021} ('Norbert Schmitt, Karen Dunn, Barry O’Sullivan, Laurence Anthony, and B…')",
+   "why": "\\cite{schmitt2021} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "schmitt2021"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{yuan2025,yin2025} changed to \\citep{yuan2025,yi2n025}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "yi2n025"
+    ],
+    "uncited_key": [
+     "yin2025"
+    ]
+   }
+  }
+ ]
+}

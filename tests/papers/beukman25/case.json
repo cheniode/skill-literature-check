@@ -1,0 +1,164 @@
+{
+ "id": "beukman25",
+ "paper": {
+  "title": "Developing an AI-Powered System that Promotes Interactive Learning and Engagement",
+  "authors": "Beukman, M., Rudzewitz, B., Verratti Souto, D., Zhu, M., & Chen, X.",
+  "year": 2025,
+  "venue": "Springer (chapter)",
+  "doi": "10.1007/978-3-031-94002-6_6",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "numeric",
+ "format": "md",
+ "original": "original.pdf",
+ "manuscript": "manuscript.md",
+ "original_expect": {
+  "mode": "numeric",
+  "min_references": 23,
+  "min_citations": 37,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted reference entry [10] '10. Soﬀer, T., Cohen, A.: Students’ engagement characteristics predict success a…'",
+   "why": "Citation [10] has no entry.",
+   "expect": {
+    "missing_number": [
+     10
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "missing_reference",
+   "what": "Added the sentence 'This has been reported repeatedly [26].' citing a number beyond the list",
+   "why": "Citation [26] has no entry.",
+   "expect": {
+    "missing_number": [
+     26
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Citation [7,8] changed to [7]",
+   "why": "Entry [8] is no longer cited.",
+   "expect": {
+    "uncited_number": [
+     8
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "malformed_citation",
+   "what": "Citation [16,17] written as [16,17)",
+   "why": "Bracket closed with ')': the citation must still be read and flagged.",
+   "expect": {
+    "finding": {
+     "type": "malformed_citation",
+     "raw": "[16,17)"
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "chimeric_reference",
+   "what": "First author 'Jacob' of entry [18] replaced by 'Castellano'; title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "18. Castellano, L., Lachner, A., Scheiter, K.: Learning by e",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1371/journal.pone.0250406 changed to 10.1371/journal.pone.0250460 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "19. Jacob, L., Lachner, A., Scheiter, K.: Does increasing so",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1371/journal.pone.0250406"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "title_altered",
+   "what": "Title word 'learning' changed to 'teaching' in 'Role of expectations and explanations in learning by teaching'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "20. Fiorella, L., Mayer, R.E.: Role of expectations and expl",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry '24. Okonkwo, E., Brennan, S.: Adaptive scaffolding of spoken fluency in classroom dialogue: A latent profile study. Journal of Educational Trace Data 14(2), 69–85 (2019).' and the sentence 'Comparable effects were reported for adaptive reading dashboards [24].'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "24. Okonkwo, E., Brennan, S.: Adaptive scaffolding of spoken",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "page_out_of_range",
+   "what": "Citation [11] changed to [11, p. 2571] (the work spans pp. 2523–2546)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 2571",
+     "status": "out_of_range",
+     "number": 11
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_manual",
+   "what": "Citation [13] changed to [13, p. 220]",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 220",
+     "status": "manual_check_required",
+     "number": 13
+    }
+   }
+  }
+ ]
+}

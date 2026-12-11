@@ -1,0 +1,180 @@
+{
+ "id": "chen21brm",
+ "paper": {
+  "title": "Automatic extraction of subordinate clauses and its application in second language acquisition research",
+  "authors": "Chen, X., Alexopoulou, T., & Tsimpli, I.",
+  "year": 2021,
+  "venue": "Behavior Research Methods, 53, 803–817",
+  "doi": "10.3758/s13428-020-01456-7",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "apa",
+ "format": "docx",
+ "original": "original.pdf",
+ "manuscript": "manuscript.docx",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 72,
+  "min_citations": 111,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted the reference entry 'Chen, X., & Meurers, D. (2016). CTAP: A web-based tool supporting automatic complexity ana…'",
+   "why": "Cited work without an entry: 1 citation(s) of Chen (2016) lose their entry.",
+   "expect": {
+    "missing": [
+     [
+      "Chen",
+      "2016"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "year_mismatch",
+   "what": "In-text citation 'Gass & Lee 2007' changed to 'Gass & Lee 2008'",
+   "why": "Citation year differs from the reference list: the citation has no entry and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Gass",
+      "2008"
+     ]
+    ],
+    "uncited": [
+     "Gass, S., & Lee, J. (2007). Second language acquisition of r"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed 'Kim & Christianson, 2017' from the citation group '(Ozeki & Shirai, 2007; Comrie, 2002; 2007; Kanno, 2007; Yip & Matthews, 2007; Ec'",
+   "why": "The entry is no longer cited anywhere.",
+   "expect": {
+    "uncited": [
+     "Kim, J. H., & Christianson, K. (2017). Working memory effect"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "name_misspelled",
+   "what": "'Vajjala' misspelled as 'Vajajla' in the citation '(Wolfe-Quintero et al., 1998; Lu, 2010; Chen & Meurers, 2017; Vajjala '",
+   "why": "The misspelled citation has no entry (a spelling suggestion should name the right one), and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Vajajla",
+      "2012"
+     ]
+    ],
+    "uncited": [
+     "Vajjala, S., & Meurers, D. (2012). On improving the accuracy"
+    ]
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "et_al_misuse",
+   "what": "'Yip & Matthews, 2007' changed to 'Yip et al., 2007'",
+   "why": "'et al.' used for a work with only two authors.",
+   "expect": {
+    "finding": {
+     "type": "et_al_misuse",
+     "names": "Yip"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry 'Lindqvist, L., & Tanaka, K. (2022). Fine-grained dashboards for learner engagement in online courses: Evidence from a classroom intervention. Language Learning Technologies Review, 30(3), 53–67. https://doi.org/10.2191/lang.2022.818162' and the sentence 'Comparable effects were reported for adaptive reading dashboards (Lindqvist & Tanaka, 2022).'",
+   "why": "Authors, title and journal are made up: no database has this work. The DOI is invented too.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Lindqvist, L., & Tanaka, K. (2022). Fine-grained dashboards ",
+     "verdict_in": [
+      "not_found",
+      "doi_not_registered"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_out_of_range",
+   "what": "'(Guasti, 2016; White, 1991; Owen & Leonard, 2006; Steel et al., 2016; Yang, 2014)' changed to '(Guasti, 2016; White, 1991, p. 385; Owen & Leonard, 2006; Steel et al., 2016; Yang, 2014)' (the work spans pp. 337–360)",
+   "why": "Cited page outside the page range of the work.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 385",
+     "status": "out_of_range",
+     "names": "White"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "page_manual",
+   "what": "'(Guasti, 2016; White, 1991, p. 385; Owen & Leonard, 2006; Steel et al., 2016; Yang, 2014)' changed to '(Guasti, 2016; White, 1991, p. 385; Owen & Leonard, 2006, p. 549; Steel et al., 2016; Yang, 2014)'",
+   "why": "A page citation that can only be checked with the full text: it must be listed for manual checking, not passed silently.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 549",
+     "status": "manual_check_required",
+     "names": "Owen"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "ampersand_usage",
+   "what": "'Bulté & Housen, 2012' changed to 'Bulté and Housen, 2012'",
+   "why": "'and' inside a parenthetical citation (APA 7 wants '&').",
+   "expect": {
+    "finding": {
+     "type": "ampersand_usage",
+     "names": "Bulté"
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "style_page_dash",
+   "what": "Page range '17–34' written with a hyphen: '17-34'",
+   "why": "APA 7 page ranges use an en dash.",
+   "expect": {
+    "style": {
+     "rule": "page_dash",
+     "ref_contains": "Bardovi-Harlig, K., & Bofman, T. (1989). Attainment of synta"
+    }
+   }
+  },
+  {
+   "id": "P11",
+   "kind": "quote_without_page",
+   "what": "Added the sentence 'As one study put it, \"learners rarely notice feedback that is not tied to their own goals\" (Aarts, 2006).'",
+   "why": "A direct quotation without a page number (APA 7 requires one).",
+   "expect": {
+    "finding": {
+     "type": "quote_without_page",
+     "names": "Aarts"
+    }
+   }
+  }
+ ]
+}

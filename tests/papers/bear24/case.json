@@ -1,0 +1,227 @@
+{
+ "id": "bear24",
+ "paper": {
+  "title": "Designing a task-based conversational agent for EFL in German schools: Student needs, actions, and perceptions",
+  "authors": "Bear, E., Chen, X., Verratti Souto, D., Ribeiro-Flucht, L., Rudzewitz, B., & Meurers, D.",
+  "year": 2024,
+  "venue": "System, 126, 103460",
+  "doi": "10.1016/j.system.2024.103460",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "apa",
+ "format": "docx",
+ "original": "original.pdf",
+ "manuscript": "manuscript.docx",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 66,
+  "min_citations": 126,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted the reference entry 'Gass, S. M., & Mackey, A. (2020). Input, interaction, and output in L2 acquisition. In B. …'",
+   "why": "Cited work without an entry: 1 citation(s) of Gass (2020) lose their entry.",
+   "expect": {
+    "missing": [
+     [
+      "Gass",
+      "2020"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "year_mismatch",
+   "what": "In-text citation 'Van den Branden, 2009' changed to 'Van den Branden, 2010'",
+   "why": "Citation year differs from the reference list: the citation has no entry and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Van den Branden",
+      "2010"
+     ]
+    ],
+    "uncited": [
+     "Van den Branden, K. (2009). Mediating between predetermined "
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed the only citation '(see Norris, 2016, for an overview of L2 program evaluations)'",
+   "why": "The entry is no longer cited anywhere.",
+   "expect": {
+    "uncited": [
+     "Norris, J. M. (2016). Language program evaluation. The Moder"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "name_misspelled",
+   "what": "'Norris' misspelled as 'Norirs' in the citation '(Norris, 2009, p. 581)'",
+   "why": "The misspelled citation has no entry (a spelling suggestion should name the right one), and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Norirs",
+      "2009"
+     ]
+    ],
+    "uncited": [
+     "Norris, J. M. (2009). Task-based teaching and testing. In M."
+    ]
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "et_al_misuse",
+   "what": "'Robinson & Gilabert, 2007' changed to 'Robinson et al., 2007'",
+   "why": "'et al.' used for a work with only two authors.",
+   "expect": {
+    "finding": {
+     "type": "et_al_misuse",
+     "names": "Robinson"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "chimeric_reference",
+   "what": "First author 'Skehan' replaced by 'Hoffmann' in the entry and its citation(s); title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author (a typical AI-hallucination pattern).",
+   "expect": {
+    "verify": {
+     "ref_contains": "Hoffmann, P. (1996). A framework for the implementation of t",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1017/S0261444817000179 changed to 10.1017/S0261444817000197 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Ellis, R. (2017). Position paper: Moving task-based language",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1017/s0261444817000179"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "title_altered",
+   "what": "Title word 'complexity' changed to 'difficulty' in 'Task effects on linguistic complexity and accuracy: A large-scale lear'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Alexopoulou, T., Michel, M., Murakami, A., & Meurers, D. (20",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry 'Delacroix, M., & Hartmann, E. (2020). Teacher-mediated feedback on vocabulary uptake in adolescent learners: A latent profile study. Journal of Educational Trace Data, 15(4), 112–129. https://doi.org/10.2522/jour.2020.850213' and the sentence 'Comparable effects were reported for adaptive reading dashboards (Delacroix & Hartmann, 2020).'",
+   "why": "Authors, title and journal are made up: no database has this work. The DOI is invented too.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Delacroix, M., & Hartmann, E. (2020). Teacher-mediated feedb",
+     "verdict_in": [
+      "not_found",
+      "doi_not_registered"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_out_of_range",
+   "what": "'(Fryer & Carpenter, 2006)' changed to '(Fryer & Carpenter, 2006, p. 39)' (the work spans pp. 8–14)",
+   "why": "Cited page outside the page range of the work.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 39",
+     "status": "out_of_range",
+     "names": "Fryer"
+    }
+   }
+  },
+  {
+   "id": "P11",
+   "kind": "page_manual",
+   "what": "'(Chiu et al., 2007)' changed to '(Chiu et al., 2007, p. 210)'",
+   "why": "A page citation that can only be checked with the full text: it must be listed for manual checking, not passed silently.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 210",
+     "status": "manual_check_required",
+     "names": "Chiu"
+    }
+   }
+  },
+  {
+   "id": "P12",
+   "kind": "ampersand_usage",
+   "what": "'Boers & Faez, 2023' changed to 'Boers and Faez, 2023'",
+   "why": "'and' inside a parenthetical citation (APA 7 wants '&').",
+   "expect": {
+    "finding": {
+     "type": "ampersand_usage",
+     "names": "Boers"
+    }
+   }
+  },
+  {
+   "id": "P13",
+   "kind": "style_page_dash",
+   "what": "Page range '2–24' written with a hyphen: '2-24'",
+   "why": "APA 7 page ranges use an en dash.",
+   "expect": {
+    "style": {
+     "rule": "page_dash",
+     "ref_contains": "Boers, F., Bryfonski, L., Faez, F., & McKay, T. (2021). A ca"
+    }
+   }
+  },
+  {
+   "id": "P14",
+   "kind": "quote_without_page",
+   "what": "Added the sentence 'As one study put it, \"engagement is best understood as a dynamic, context-sensitive state\" (Dewey, 1913).'",
+   "why": "A direct quotation without a page number (APA 7 requires one).",
+   "expect": {
+    "finding": {
+     "type": "quote_without_page",
+     "names": "Dewey"
+    }
+   }
+  }
+ ]
+}

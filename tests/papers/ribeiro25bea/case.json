@@ -1,0 +1,158 @@
+{
+ "id": "ribeiro25bea",
+ "paper": {
+  "title": "A Framework for Proficiency-Aligned Grammar Practice in LLM-Based Dialogue Systems",
+  "authors": "Ribeiro-Flucht, L., Chen, X., & Meurers, D.",
+  "year": 2025,
+  "venue": "Proceedings of the 20th Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2025), 978–987",
+  "doi": null,
+  "license": "CC BY 4.0 (ACL Anthology)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 38,
+  "min_citations": 38,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{dik1981} ('Simon C. Dik. 1981. Functional Grammar, volume 7 of Publications in La…')",
+   "why": "\\cite{dik1981} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "dik1981"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{richards2008,mirzaei2017,lightbown2007} changed to \\citep{richards2008,mizraei2017,lightbown2007}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "mizraei2017"
+    ],
+    "uncited_key": [
+     "mirzaei2017"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{wilske2015}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "wilske2015"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Sydorenko' replaced by 'Andersson' in \\bibitem{sydorenko2018}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Tetyana Andersson, Phoebe Daurio, and Steven L. Thorne. 2018",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{ferreira2021} 'Kwame Ferreira and Priya Mbeki. 2021. Fine-grained dashboards for syntactic development in EFL writing: Evidence from a classroom intervention. Journal of Applied Language Analytics, 21(1):23–40.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{ferreira2021}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Kwame Ferreira and Priya Mbeki. 2021. Fine-grained dashboard",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citep{okeeffe2017} changed to \\citep[][p.~514]{okeeffe2017} (the work spans pp. 457–489)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 514",
+     "status": "out_of_range",
+     "key": "okeeffe2017"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citep{chen2022} changed to \\citep[][p.~583]{chen2022}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 583",
+     "status": "manual_check_required",
+     "key": "chen2022"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{ai2024}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "ai2024"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{ai2024a} ('Mistral AI. 2024. Mistral 7B and Mistral Small API Documentation. Soft…')",
+   "why": "\\cite{ai2024a} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "ai2024a"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{diessel2019,dik1981} changed to \\citep{disesel2019,dik1981}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "disesel2019"
+    ],
+    "uncited_key": [
+     "diessel2019"
+    ]
+   }
+  }
+ ]
+}

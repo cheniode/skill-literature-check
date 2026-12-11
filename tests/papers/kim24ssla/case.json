@@ -1,0 +1,226 @@
+{
+ "id": "kim24ssla",
+ "paper": {
+  "title": "A comparison of lab- and web-based elicited imitation: Insights from explicit-implicit L2 grammar knowledge and L2 proficiency",
+  "authors": "Kim, K. M., Liu, X., Isbell, D. R., & Chen, X.",
+  "year": 2024,
+  "venue": "Studies in Second Language Acquisition, 46, 946–967",
+  "doi": "10.1017/S0272263124000214",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "apa",
+ "format": "docx",
+ "original": "original.pdf",
+ "manuscript": "manuscript.docx",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 59,
+  "min_citations": 122,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted the reference entry 'Chapelle, C. (2021). Argument-based validation in testing and assessment. SAGE Publishing.…'",
+   "why": "Cited work without an entry: 2 citation(s) of Chapelle (2021) lose their entry.",
+   "expect": {
+    "missing": [
+     [
+      "Chapelle",
+      "2021"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "year_mismatch",
+   "what": "In-text citation 'Ruiz et al., 2019' changed to 'Ruiz et al., 2020'",
+   "why": "Citation year differs from the reference list: the citation has no entry and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Ruiz",
+      "2020"
+     ]
+    ],
+    "uncited": [
+     "Ruiz, S., Chen, X., Rebuschat, P., & Meurers, D. (2019). Mea"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed 'Révész & Brunfaut, 2021' from the citation group '(Chapelle, 2021; Révész & Brunfaut, 2021; Sudina, 2021)'",
+   "why": "The entry is no longer cited anywhere.",
+   "expect": {
+    "uncited": [
+     "Révész, A., & Brunfaut, T. (2021). Validating assessments fo"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "name_misspelled",
+   "what": "'Loukina' misspelled as 'Louikna' in the citation '(Loukina et al., 2015; Nagle, 2019; Nagle & Huensch, 2020)'",
+   "why": "The misspelled citation has no entry (a spelling suggestion should name the right one), and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Louikna",
+      "2015"
+     ]
+    ],
+    "uncited": [
+     "Loukina, A., Lopez, M., Evanini, K., Suendermann-Oeft, D., I"
+    ]
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "et_al_misuse",
+   "what": "'Gagné & Franzen, 2023' changed to 'Gagné et al., 2023'",
+   "why": "'et al.' used for a work with only two authors.",
+   "expect": {
+    "finding": {
+     "type": "et_al_misuse",
+     "names": "Gagné"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "chimeric_reference",
+   "what": "First author 'Kim' replaced by 'Brennan' in the entry and its citation(s); title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author (a typical AI-hallucination pattern).",
+   "expect": {
+    "verify": {
+     "ref_contains": "Brennan, J., & Nam, H. (2017). Measures of implicit knowledg",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1111/lang.12129 changed to 10.1111/lang.11229 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Spada, N., Shiu, J. L.-J., & Tomita, Y. (2015). Validating a",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1111/lang.12129"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "title_altered",
+   "what": "Title word 'online' changed to 'digital' in 'A novel multimethod approach to investigate whether tests delivered at'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Zumbo, B. D. (2021). A novel multimethod approach to investi",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry 'Ferreira, S., & Quintero, J. (2019). Corpus-informed profiling of syntactic development in EFL writing: Insights from trace data. Journal of Applied Language Analytics, 19(4), 187–207.' and the sentence 'Comparable effects were reported for adaptive reading dashboards (Ferreira & Quintero, 2019).'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Ferreira, S., & Quintero, J. (2019). Corpus-informed profili",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_out_of_range",
+   "what": "'(Van Teil & Kissine, 2018)' changed to '(Van Teil & Kissine, 2018, p. 1428)' (the work spans pp. 1373–1403)",
+   "why": "Cited page outside the page range of the work.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 1428",
+     "status": "out_of_range",
+     "names": "Van Teil"
+    }
+   }
+  },
+  {
+   "id": "P11",
+   "kind": "page_manual",
+   "what": "'(Hilbig, 2016)' changed to '(Hilbig, 2016, p. 1719)'",
+   "why": "A page citation that can only be checked with the full text: it must be listed for manual checking, not passed silently.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 1719",
+     "status": "manual_check_required",
+     "names": "Hilbig"
+    }
+   }
+  },
+  {
+   "id": "P12",
+   "kind": "ampersand_usage",
+   "what": "'Erlam & Akakura, 2015' changed to 'Erlam and Akakura, 2015'",
+   "why": "'and' inside a parenthetical citation (APA 7 wants '&').",
+   "expect": {
+    "finding": {
+     "type": "ampersand_usage",
+     "names": "Erlam"
+    }
+   }
+  },
+  {
+   "id": "P13",
+   "kind": "style_page_dash",
+   "what": "Page range '886–911' written with a hyphen: '886-911'",
+   "why": "APA 7 page ranges use an en dash.",
+   "expect": {
+    "style": {
+     "rule": "page_dash",
+     "ref_contains": "Kostromitina, M., & Plonsky, L. (2022). Elicited imitation t"
+    }
+   }
+  },
+  {
+   "id": "P14",
+   "kind": "quote_without_page",
+   "what": "Added the sentence 'As one study put it, \"engagement is best understood as a dynamic, context-sensitive state\" (Vinther, 2002).'",
+   "why": "A direct quotation without a page number (APA 7 requires one).",
+   "expect": {
+    "finding": {
+     "type": "quote_without_page",
+     "names": "Vinther"
+    }
+   }
+  }
+ ]
+}

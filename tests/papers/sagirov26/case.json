@@ -1,0 +1,261 @@
+{
+ "id": "sagirov26",
+ "paper": {
+  "title": "POLKE: A system for comprehensively annotating pedagogically-oriented grammatical structure use in language production",
+  "authors": "Sagirov, N., & Chen, X.",
+  "year": 2026,
+  "venue": "Research Methods in Applied Linguistics, 5, 100336",
+  "doi": "10.1016/j.rmal.2026.100336",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "apa",
+ "format": "docx",
+ "original": "original.pdf",
+ "manuscript": "manuscript.docx",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 76,
+  "min_citations": 91,
+  "missing": [
+   [
+    "name",
+    "Biber",
+    "2024"
+   ],
+   [
+    "name",
+    "de Jong",
+    "2016"
+   ]
+  ],
+  "uncited": [
+   [
+    "raw",
+    "Biber, D., Gray, B., Larsson, T., & Staples, S. (2025). Gram"
+   ]
+  ],
+  "notes": [
+   "Biber et al. is cited as 2024 but listed as 2025.",
+   "The de Jong, Mayor & Hayes entry has no year, so (de Jong et al., 2016) has no matching entry."
+  ]
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [
+    [
+     "name",
+     "Biber",
+     "2024"
+    ],
+    [
+     "name",
+     "de Jong",
+     "2016"
+    ]
+   ],
+   "uncited": [
+    [
+     "raw",
+     "Biber, D., Gray, B., Larsson, T., & Staples, S. (2025). Gram"
+    ]
+   ]
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted the reference entry 'Lu, X., & Ai, H. (2015). Syntactic complexity in college-level English writing: Difference…'",
+   "why": "Cited work without an entry: 1 citation(s) of Lu (2015) lose their entry.",
+   "expect": {
+    "missing": [
+     [
+      "Lu",
+      "2015"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "year_mismatch",
+   "what": "In-text citation 'Straka et al., 2016' changed to 'Straka et al., 2017'",
+   "why": "Citation year differs from the reference list: the citation has no entry and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Straka",
+      "2017"
+     ]
+    ],
+    "uncited": [
+     "Straka, M., Hajič, J., & Straková, J. (2016). UDPipe: Traina"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed the only citation '(Geertzen et al., 2014)'",
+   "why": "The entry is no longer cited anywhere.",
+   "expect": {
+    "uncited": [
+     "Geertzen, J., Alexopoulou, T., & Korhonen, A. (2014). Automa"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "name_misspelled",
+   "what": "'Michel' misspelled as 'Micehl' in the citation '(Alexopoulou et al., 2017; Kuiken & Vedder, 2007; Michel et al., 2019;'",
+   "why": "The misspelled citation has no entry (a spelling suggestion should name the right one), and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Micehl",
+      "2019"
+     ]
+    ],
+    "uncited": [
+     "Michel, M., Murakami, A., Alexopoulou, T., & Meurers, D. (20"
+    ]
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "et_al_misuse",
+   "what": "'Chen & Meurers, 2019' changed to 'Chen et al., 2019'",
+   "why": "'et al.' used for a work with only two authors.",
+   "expect": {
+    "finding": {
+     "type": "et_al_misuse",
+     "names": "Chen"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "chimeric_reference",
+   "what": "First author 'Wang' replaced by 'Marchetti' in the entry and its citation(s); title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author (a typical AI-hallucination pattern).",
+   "expect": {
+    "verify": {
+     "ref_contains": "Marchetti, L., & Jin, C. (2022). Effects of task complexity ",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1017/S0272263120000546 changed to 10.1017/S0272263120000564 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Kyle, K., Crossley, S., & Verspoor, M. (2021). Measuring lon",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1017/s0272263120000546"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "title_altered",
+   "what": "Title word 'second' changed to 'foreign' in 'Automatic extraction of subordinate clauses and its application in sec'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Chen, X., Alexopoulou, T., & Tsimpli, I. (2021). Automatic e",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry 'Quintero, S., & Brennan, I. (2021). Longitudinal feedback on second language reading: Evidence from a classroom intervention. Language Learning Technologies Review, 10(4), 156–178.' and the sentence 'Comparable effects were reported for adaptive reading dashboards (Quintero & Brennan, 2021).'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Quintero, S., & Brennan, I. (2021). Longitudinal feedback on",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_out_of_range",
+   "what": "'(Aziz et al., 2020; Caplan & Waters, 2006; Ditges et al., 2021; Sullivan et al., 2017)' changed to '(Aziz et al., 2020; Caplan & Waters, 2006; Ditges et al., 2021; Sullivan et al., 2017, p. 106)' (the work spans pp. 67–81)",
+   "why": "Cited page outside the page range of the work.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 106",
+     "status": "out_of_range",
+     "names": "Sullivan"
+    }
+   }
+  },
+  {
+   "id": "P11",
+   "kind": "page_manual",
+   "what": "'(Brezina & Pallotti, 2019; Bulté & Housen, 2015; Bulté & Roothooft, 2020; Crossley & McNamara, 2012; Kyle et al., 2021; Lei et al., 2023; Lu, 2011)' changed to '(Brezina & Pallotti, 2019; Bulté & Housen, 2015; Bulté & Roothooft, 2020; Crossley & McNamara, 2012, p. 116; Kyle et al., 2021; Lei et al., 2023; Lu, 2011)'",
+   "why": "A page citation that can only be checked with the full text: it must be listed for manual checking, not passed silently.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 116",
+     "status": "manual_check_required",
+     "names": "Crossley"
+    }
+   }
+  },
+  {
+   "id": "P12",
+   "kind": "ampersand_usage",
+   "what": "'Caplan & Waters, 2006' changed to 'Caplan and Waters, 2006'",
+   "why": "'and' inside a parenthetical citation (APA 7 wants '&').",
+   "expect": {
+    "finding": {
+     "type": "ampersand_usage",
+     "names": "Caplan"
+    }
+   }
+  },
+  {
+   "id": "P13",
+   "kind": "style_page_dash",
+   "what": "Page range '261–284' written with a hyphen: '261-284'",
+   "why": "APA 7 page ranges use an en dash.",
+   "expect": {
+    "style": {
+     "rule": "page_dash",
+     "ref_contains": "Kuiken, F., & Vedder, I. (2007). Task complexity and measure"
+    }
+   }
+  },
+  {
+   "id": "P14",
+   "kind": "quote_without_page",
+   "what": "Added the sentence 'As one study put it, \"learners rarely notice feedback that is not tied to their own goals\" (Ferrucci & Lally, 2004).'",
+   "why": "A direct quotation without a page number (APA 7 requires one).",
+   "expect": {
+    "finding": {
+     "type": "quote_without_page",
+     "names": "Ferrucci"
+    }
+   }
+  }
+ ]
+}

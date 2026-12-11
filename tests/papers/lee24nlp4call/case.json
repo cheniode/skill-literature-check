@@ -1,0 +1,181 @@
+{
+ "id": "lee24nlp4call",
+ "paper": {
+  "title": "Developing a Pedagogically Oriented Interactive Reading Tool with Teachers in the Loop",
+  "authors": "Lee, M., Rudzewitz, B., & Chen, X.",
+  "year": 2024,
+  "venue": "Proceedings of NLP4CALL 2024",
+  "doi": null,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 59,
+  "min_citations": 67,
+  "missing": [
+   [
+    "name",
+    "Quimal",
+    "2021"
+   ]
+  ],
+  "uncited": [
+   [
+    "raw",
+    "Martı́ Quixal, Björn Rudzewitz, Elizabeth Bear, and Detmar M"
+   ]
+  ],
+  "notes": [
+   "Text cites 'Quimal et al. (2021)'; the reference list has Quixal et al. (2021)."
+  ]
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [
+    [
+     "key",
+     "quimal2021"
+    ]
+   ],
+   "uncited": [
+    [
+     "key",
+     "quixal2021"
+    ]
+   ]
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{kemmis1988} ('Stephen Kemmis and Robin McTaggart. 1988. The Action Research Planner,…')",
+   "why": "\\cite{kemmis1988} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "kemmis1988"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{saeidi2012,sawaki2001} changed to \\citep{saiedi2012,sawaki2001}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "saiedi2012"
+    ],
+    "uncited_key": [
+     "saeidi2012"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{heilman2010}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "heilman2010"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Bangert-Drowns' replaced by 'Lindgren' in \\bibitem{bangertdrowns1991}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Robert L. Lindgren, Chen-Lin C. Kulik, James A. Kulik, and M",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{ferreira2016} 'Jonas Ferreira and Tobenna Varga. 2016. Fine-grained scaffolding of syntactic development in EFL writing: Evidence from a classroom intervention. Journal of Applied Language Analytics, 20(3):114–139.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{ferreira2016}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Jonas Ferreira and Tobenna Varga. 2016. Fine-grained scaffol",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citep{ridout2013} changed to \\citep[][p.~93]{ridout2013} (the work spans pp. 64–68)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 93",
+     "status": "out_of_range",
+     "key": "ridout2013"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citep{shute2008} changed to \\citep[][p.~154]{shute2008}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 154",
+     "status": "manual_check_required",
+     "key": "shute2008"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{ferrucci2004}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "ferrucci2004"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{bowles2004} ('Melissa A. Bowles. 2004. L2 glossing: To CALL or not to CALL. Hispania…')",
+   "why": "\\cite{bowles2004} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "bowles2004"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{amaral2011} changed to \\citep{amraal2011}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "amraal2011"
+    ],
+    "uncited_key": [
+     "amaral2011"
+    ]
+   }
+  }
+ ]
+}

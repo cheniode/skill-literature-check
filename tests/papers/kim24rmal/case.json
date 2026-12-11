@@ -1,0 +1,242 @@
+{
+ "id": "kim24rmal",
+ "paper": {
+  "title": "Accuracy scoring of elicited imitation: A tutorial of automating speech data with commercial NLP support",
+  "authors": "Kim, K. M., Chen, X., & Liu, X.",
+  "year": 2024,
+  "venue": "Research Methods in Applied Linguistics, 3, 100127",
+  "doi": "10.1016/j.rmal.2024.100127",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "apa",
+ "format": "md",
+ "original": "original.pdf",
+ "manuscript": "manuscript.md",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 17,
+  "min_citations": 34,
+  "missing": [
+   [
+    "name",
+    "Bamdev",
+    "2022"
+   ],
+   [
+    "name",
+    "Faloticio",
+    "2015"
+   ]
+  ],
+  "uncited": [],
+  "notes": [
+   "(Faloticio & Quatto, 2015) and Bamdev et al. (2022) are cited but have no reference entry."
+  ]
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [
+    [
+     "name",
+     "Bamdev",
+     "2022"
+    ],
+    [
+     "name",
+     "Faloticio",
+     "2015"
+    ]
+   ],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted the reference entry 'Norouzian, R. (2021). Interrater reliability in second language meta-analyses: The case of…'",
+   "why": "Cited work without an entry: 2 citation(s) of Nor ouzian (2021) lose their entry.",
+   "expect": {
+    "missing": [
+     [
+      "Nor ouzian",
+      "2021"
+     ],
+     [
+      "Norouzian",
+      "2021"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "year_mismatch",
+   "what": "In-text citation 'but also see West, 2012' changed to 'but also see West, 2013'",
+   "why": "Citation year differs from the reference list: the citation has no entry and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "West",
+      "2013"
+     ]
+    ],
+    "uncited": [
+     "West, D. E. (2012). Elicited imitation as a measure of morph"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed 'Kim et al., 2016' from the citation group '(e.g., Isbell et al., 2023; Kim et al., 2016; Ortega et al., 2002)'",
+   "why": "The entry is no longer cited anywhere.",
+   "expect": {
+    "uncited": [
+     "Kim, Y., Tracy-Ventura, N., & Jung, Y. (2016). A measure of "
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "name_misspelled",
+   "what": "'Kostromitina' misspelled as 'Kostroimtina' in the citation '(Kostromitina & Plonsky, 2022; Yan et al., 2016)'",
+   "why": "The misspelled citation has no entry (a spelling suggestion should name the right one), and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Kostroimtina",
+      "2022"
+     ]
+    ],
+    "uncited": [
+     "Kostromitina, M., & Plonsky, L. (2022). Elicited imitation t"
+    ]
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "et_al_misuse",
+   "what": "'Godfroid & Kim, 2021' changed to 'Godfroid et al., 2021'",
+   "why": "'et al.' used for a work with only two authors.",
+   "expect": {
+    "finding": {
+     "type": "et_al_misuse",
+     "names": "Godfroid"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "chimeric_reference",
+   "what": "First author 'Bowles' replaced by 'Varga' in the entry and its citation(s); title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author (a typical AI-hallucination pattern).",
+   "expect": {
+    "verify": {
+     "ref_contains": "Varga, M. A. (2011). Measuring implicit and explicit linguis",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1093/applin/aml001 changed to 10.1093/applin/aml010 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Erlam, R. (2006). Elicited imitation as a measure of L2 impl",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1093/applin/aml001"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "title_altered",
+   "what": "Title word 'language' changed to 'linguistic' in 'Elicited imitation as a measure of second language proficiency: A narr'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Yan, X., Maeda, Y., Lv, J., & Ginther, A. (2016). Elicited i",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry 'Hartmann, M., & Quintero, I. (2017). Adaptive dashboards for spoken fluency in classroom dialogue: Evidence from a classroom intervention. Journal of Educational Trace Data, 9(2), 211–228.' and the sentence 'Comparable effects were reported for adaptive reading dashboards (Hartmann & Quintero, 2017).'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Hartmann, M., & Quintero, I. (2017). Adaptive dashboards for",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_out_of_range",
+   "what": "'(Davis & Norris, 2021)' changed to '(Davis & Norris, 2021, p. 55)' (the work spans pp. 1–30)",
+   "why": "Cited page outside the page range of the work.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 55",
+     "status": "out_of_range",
+     "names": "Davis"
+    }
+   }
+  },
+  {
+   "id": "P11",
+   "kind": "page_manual",
+   "what": "'(R. Ellis, 2005; Erlam, 2006; Godfroid et al., 2021; Suzuki et al., 2023)' changed to '(R. Ellis, 2005, p. 142; Erlam, 2006; Godfroid et al., 2021; Suzuki et al., 2023)'",
+   "why": "A page citation that can only be checked with the full text: it must be listed for manual checking, not passed silently.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 142",
+     "status": "manual_check_required",
+     "names": "R. Ellis"
+    }
+   }
+  },
+  {
+   "id": "P12",
+   "kind": "ampersand_usage",
+   "what": "'Kim & Godfroid, 2023' changed to 'Kim and Godfroid, 2023'",
+   "why": "'and' inside a parenthetical citation (APA 7 wants '&').",
+   "expect": {
+    "finding": {
+     "type": "ampersand_usage",
+     "names": "Kim"
+    }
+   }
+  },
+  {
+   "id": "P13",
+   "kind": "quote_without_page",
+   "what": "Added the sentence 'As one study put it, \"complexity measures are only meaningful relative to the task\" (Fleiss, 1971).'",
+   "why": "A direct quotation without a page number (APA 7 requires one).",
+   "expect": {
+    "finding": {
+     "type": "quote_without_page",
+     "names": "Fleiss"
+    }
+   }
+  }
+ ]
+}

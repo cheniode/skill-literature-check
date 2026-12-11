@@ -1,0 +1,160 @@
+{
+ "id": "weiss21",
+ "paper": {
+  "title": "Using Broad Linguistic Complexity Modeling for Cross-Lingual Readability Assessment",
+  "authors": "Weiss, Z., Chen, X., & Meurers, D.",
+  "year": 2021,
+  "venue": "Proceedings of NLP4CALL 2021",
+  "doi": null,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 62,
+  "min_citations": 93,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{azpiazu2020a} ('Ion Madrazo Azpiazu and Maria Soledad Pera. 2020a. An analysis of tran…')",
+   "why": "\\cite{azpiazu2020a} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "azpiazu2020a"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{mcnamara2014} changed to \\citep{mcanmara2014}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "mcanmara2014"
+    ],
+    "uncited_key": [
+     "mcnamara2014"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{weiss2019a}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "weiss2019a"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Lantolf' replaced by 'Kowalski' in \\bibitem{lantolf2015}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "James P Kowalski, Stephen L Thorne, and Matthew E Poehner. 2",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1080/09588221.2018.1527358 changed to 10.1080/09588221.2018.1527385 in \\bibitem{chen2019}",
+   "why": "The DOI no longer points to this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Xiaobin Chen and Detmar Meurers. 2019. Linking text readabil",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1080/09588221.2018.1527358"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{rasku2020} 'Sofia Rasku and Elif Varga. 2020. Gamified benchmarks for syntactic development in EFL writing: Evidence from a classroom intervention. Language Learning Technologies Review, 25(1):257–274.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{rasku2020}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Sofia Rasku and Elif Varga. 2020. Gamified benchmarks for sy",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_out_of_range",
+   "what": "\\citet{benjamin2012} changed to \\citet[p.~113]{benjamin2012} (the work spans pp. 63–88)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 113",
+     "status": "out_of_range",
+     "key": "benjamin2012"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "page_manual",
+   "what": "\\citet{shain2016} changed to \\citet[p.~50]{shain2016}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 50",
+     "status": "manual_check_required",
+     "key": "shain2016"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{crossley2020}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "crossley2020"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{wolfequintero1998} ('Kate Wolfe-Quintero, Shunji Inagaki, and Hae-Young Kim. 1998. Second L…')",
+   "why": "\\cite{wolfequintero1998} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "wolfequintero1998"
+    ]
+   }
+  }
+ ]
+}

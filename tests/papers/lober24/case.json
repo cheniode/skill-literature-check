@@ -1,0 +1,158 @@
+{
+ "id": "lober24",
+ "paper": {
+  "title": "Developing a Web-Based Intelligent Language Assessment Platform Powered by Natural Language Processing Technologies",
+  "authors": "Löber, S., Rudzewitz, B., Verratti Souto, D., Ribeiro-Flucht, L., & Chen, X.",
+  "year": 2024,
+  "venue": "Proceedings of NLP4CALL 2024",
+  "doi": null,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 34,
+  "min_citations": 46,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{ziai2018} ('Ramon Ziai, Björn Rudzewitz, Kordula De Kuthy, Florian Nuxoll, and Det…')",
+   "why": "\\cite{ziai2018} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "ziai2018"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{evanini2015} changed to \\citep{evnaini2015}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "evnaini2015"
+    ],
+    "uncited_key": [
+     "evanini2015"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "\\citep{yan2016,hendrickson2010} changed to \\citep{yan2016}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "hendrickson2010"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'O’Keeffe' replaced by 'Hoffmann' in \\bibitem{okeeffe2017}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Anne Hoffmann and Geraldine Mark. 2017. The English Grammar ",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{nakamura2019} 'Haruto Nakamura and Elif Ferreira. 2019. Longitudinal profiling of vocabulary uptake in adolescent learners: A latent profile study. Journal of Applied Language Analytics, 23(3):180–203.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{nakamura2019}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Haruto Nakamura and Elif Ferreira. 2019. Longitudinal profil",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citet{katinskaia2024} changed to \\citet[p.~7868]{katinskaia2024} (the work spans pp. 7831–7843)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 7868",
+     "status": "out_of_range",
+     "key": "katinskaia2024"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citep{settles2020} changed to \\citep[][p.~248]{settles2020}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 248",
+     "status": "manual_check_required",
+     "key": "settles2020"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{openai2024b}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "openai2024b"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{christensen2010} ('Carl Christensen, Ross Hendrickson, and Deryle Lonsdale. 2010. Princip…')",
+   "why": "\\cite{christensen2010} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "christensen2010"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{kim2023} changed to \\citep{ki2m023}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "ki2m023"
+    ],
+    "uncited_key": [
+     "kim2023"
+    ]
+   }
+  }
+ ]
+}

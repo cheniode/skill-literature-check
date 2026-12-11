@@ -1,0 +1,158 @@
+{
+ "id": "chen16bea",
+ "paper": {
+  "title": "Characterizing Text Difficulty with Word Frequencies",
+  "authors": "Chen, X., & Meurers, D.",
+  "year": 2016,
+  "venue": "Proceedings of the 11th Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2016), 84–94",
+  "doi": "10.18653/v1/W16-0509",
+  "license": "CC BY 4.0 (ACL Anthology)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 52,
+  "min_citations": 69,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{collinsthompson2014} ('Kevyn Collins-Thompson. 2014. Computational assessment of text readabi…')",
+   "why": "\\cite{collinsthompson2014} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "collinsthompson2014"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{bernhardt1995,laufer1992,nation2001,nation2006,qian1999,qian2002,ulijn1990} changed to \\citep{bernhardt1995,laufer1992,nation2001,nation2006,qian1999,qina2002,ulijn1990}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "qina2002"
+    ],
+    "uncited_key": [
+     "qian2002"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "\\citep{vajjala2012,vajjala2013,vajjala2014} changed to \\citep{vajjala2012,vajjala2014}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "vajjala2013"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Rayner' replaced by 'Andersson' in \\bibitem{rayner1986}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Keith Andersson and Susan A. Duffy. 1986. Lexical complexity",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{nakamura2018} 'Maren Nakamura and Kwame Rasku. 2018. Longitudinal scaffolding of learner engagement in online courses: A multi-site replication. Language Learning Technologies Review, 20(1):33–46.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{nakamura2018}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Maren Nakamura and Kwame Rasku. 2018. Longitudinal scaffoldi",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citep{ryder1988} changed to \\citep[][p.~342]{ryder1988} (the work spans pp. 312–317)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 342",
+     "status": "out_of_range",
+     "key": "ryder1988"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citet{vajjala2014} changed to \\citet[p.~195]{vajjala2014}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 195",
+     "status": "manual_check_required",
+     "key": "vajjala2014"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{haseley1957}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "haseley1957"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{milone2014} ('Michael Milone and Andrew Biemiller. 2014. The development of ATOS: Th…')",
+   "why": "\\cite{milone2014} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "milone2014"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{crossley2007,lu2014,hancke2012,boston2008,bruck2008,heilman2007,feng2010a,mcnamara2014} changed to \\citep{crsosley2007,lu2014,hancke2012,boston2008,bruck2008,heilman2007,feng2010a,mcnamara2014}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "crsosley2007"
+    ],
+    "uncited_key": [
+     "crossley2007"
+    ]
+   }
+  }
+ ]
+}

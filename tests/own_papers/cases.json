@@ -1,0 +1,277 @@
+{
+  "_about": "Test cases built from the user's own published papers. The PDFs are read from papers_dir (config.json or LITCHECK_OWN_PAPERS) and never copied into the skill. 'baseline' cases check a published PDF as it is; 'edited' cases derive a manuscript from the PDF text and plant the listed problems. 'why' says what each edit should trigger.",
+  "cases": [
+    {
+      "id": "lee26_baseline",
+      "kind": "baseline",
+      "paper": "Lee.ea-26LID.pdf",
+      "about": "APA 7, two-column Elsevier PDF, 91 references, back matter interleaved with the reference list.",
+      "expect": {
+        "min_references": 91,
+        "min_citations": 150,
+        "missing": [],
+        "uncited": []
+      }
+    },
+    {
+      "id": "chen_rebuschat_meurers22_baseline",
+      "kind": "baseline",
+      "paper": "Chen.Rebuschat.Meurers-22.pdf",
+      "about": "APA 7 (CALL journal). Contains one genuine inconsistency in the published version.",
+      "expect": {
+        "min_references": 65,
+        "missing": [
+          [
+            "R Core Team",
+            "2015"
+          ]
+        ],
+        "uncited": [
+          "R Development Core Team"
+        ]
+      }
+    },
+    {
+      "id": "chen_meurers17_baseline",
+      "kind": "baseline",
+      "paper": "Chen.Meurers-17.pdf",
+      "about": "ACL author-date style (first names, 'Name and Name. 2017. Title.'). One genuine year mismatch in the published version.",
+      "expect": {
+        "min_references": 60,
+        "missing": [
+          [
+            "Vygotsky",
+            "1976"
+          ]
+        ],
+        "uncited": [
+          "Vygotsky"
+        ]
+      }
+    },
+    {
+      "id": "charalampidis25_baseline",
+      "kind": "baseline",
+      "paper": "Charalampidis.Chen-25.pdf",
+      "about": "Numeric citations [n].",
+      "expect": {
+        "mode": "numeric",
+        "min_references": 40,
+        "missing": [],
+        "uncited": []
+      }
+    },
+    {
+      "id": "lee26_edited",
+      "kind": "edited",
+      "paper": "Lee.ea-26LID.pdf",
+      "format": "docx",
+      "about": "DOCX manuscript derived from Lee et al. (2026), with planted citation, reference and verification problems.",
+      "edits": [
+        {
+          "op": "drop_ref",
+          "ref_contains": "Bartlett, M. S. (1951)",
+          "why": "Cited work without a reference entry -> missing_reference 'Bartlett, 1951'."
+        },
+        {
+          "op": "replace_in_body",
+          "old": "(Dunn, 1961)",
+          "new": "(Dunn, 1962)",
+          "why": "Citation year differs from the list -> missing_reference 'Dunn, 1962' with a suggestion pointing to Dunn (1961), and Dunn (1961) becomes uncited."
+        },
+        {
+          "op": "replace_in_body",
+          "old": "with the lavaan package in R (Rosseel, 2012)",
+          "new": "with the lavaan package in R",
+          "why": "Only citation of Rosseel (2012) removed -> uncited_reference."
+        },
+        {
+          "op": "replace_in_body",
+          "old": "(Lüdtke & Robitzsch, 2025)",
+          "new": "(Lüdtke et al., 2025)",
+          "why": "'et al.' used for a two-author work -> et_al_misuse."
+        },
+        {
+          "op": "replace_in_body",
+          "old": "(Ryan & Deci, 2000;",
+          "new": "(Ryan and Deci, 2000;",
+          "why": "'and' inside parentheses -> ampersand_usage (APA 7 wants '&')."
+        },
+        {
+          "op": "replace_in_body",
+          "old": "(Kaiser, 1970)",
+          "new": "(Kline, 1970)",
+          "why": "Citation changed together with the entry below (chimeric reference)."
+        },
+        {
+          "op": "replace_in_ref",
+          "ref_contains": "Kaiser, H. F. (1970)",
+          "old": "Kaiser, H. F. (1970)",
+          "new": "Kline, R. B. (1970)",
+          "why": "Real title, journal and DOI (Kaiser's 'A second generation little jiffy') with a wrong author -> verification: author_mismatch."
+        },
+        {
+          "op": "replace_in_ref",
+          "ref_contains": "Molenaar, I. (2022)",
+          "old": "10.1111/ejed.12527",
+          "new": "10.1111/ejed.12572",
+          "why": "Two digits of the DOI swapped -> verification: the DOI does not lead to this work (doi_mismatch or doi_not_registered), with the correct DOI suggested."
+        },
+        {
+          "op": "add_ref",
+          "text": "Hartmann, K. L., & Osei, P. A. (2021). Gamified reading dashboards and adolescent EFL engagement: A longitudinal latent profile study. Journal of Interactive Reading Research, 14(2), 233–251.",
+          "why": "Invented reference (authors, title and journal made up) -> verification: not_found."
+        },
+        {
+          "op": "append_to_body",
+          "para_contains": "(Molenaar, 2022)",
+          "text": "Similar dashboard effects have been reported for adolescent EFL readers (Hartmann & Osei, 2021).",
+          "why": "Cites the invented reference so that it is not also reported as uncited."
+        },
+        {
+          "op": "replace_in_ref",
+          "ref_contains": "Wise, S. L. (2017)",
+          "old": "Wise, S. L. (2017)",
+          "new": "Wise, S.L. (2017)",
+          "why": "Missing space between initials -> style rule initials_spacing."
+        }
+      ],
+      "expect": {
+        "missing_exact": [
+          [
+            "Bartlett",
+            "1951"
+          ],
+          [
+            "Dunn",
+            "1962"
+          ]
+        ],
+        "uncited_exact": [
+          "Dunn, O. J. (1961)",
+          "Rosseel, Y. (2012)"
+        ],
+        "findings": [
+          {
+            "type": "et_al_misuse",
+            "cite_names": "Lüdtke"
+          },
+          {
+            "type": "ampersand_usage",
+            "cite_names": "Ryan"
+          }
+        ],
+        "style": [
+          {
+            "rule": "initials_spacing",
+            "ref_contains": "Wise, S.L."
+          }
+        ],
+        "verify_live": [
+          {
+            "ref_contains": "Kline, R. B. (1970)",
+            "verdict_in": [
+              "author_mismatch"
+            ]
+          },
+          {
+            "ref_contains": "Molenaar, I. (2022)",
+            "verdict_in": [
+              "doi_mismatch",
+              "doi_not_registered"
+            ],
+            "correct_doi": "10.1111/ejed.12527"
+          },
+          {
+            "ref_contains": "Hartmann, K. L.",
+            "verdict_in": [
+              "not_found"
+            ]
+          },
+          {
+            "ref_contains": "Boekaerts, M. (2016)",
+            "verdict_in": [
+              "verified"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "chen_rebuschat_meurers22_pages",
+      "kind": "edited",
+      "paper": "Chen.Rebuschat.Meurers-22.pdf",
+      "format": "md",
+      "fulltext": [
+        "Chen.Meurers-19.pdf"
+      ],
+      "about": "Markdown manuscript derived from Chen, Rebuschat & Meurers (2022) with planted page citations to Chen & Meurers (2019), whose PDF (printed pp. 418–447) is supplied as full text.",
+      "edits": [
+        {
+          "op": "append_to_body",
+          "para_contains": "Building on previous findings on apparent alignment",
+          "text": "Earlier work argued that \"fine-grained linguistic complexity analyses of input and learner writing can successfully identify the alignment processes between input and readers\" (Chen & Meurers, 2019, p. 422).",
+          "why": "Correct quote with the correct page -> page check ok."
+        },
+        {
+          "op": "append_to_body",
+          "para_contains": "Building on previous findings on apparent alignment",
+          "text": "The same study claims that \"the continuation writing task makes it possible to provide a fine-grained analysis of complexity alignment as an indicator of learner uptake\" (Chen & Meurers, 2019, p. 424).",
+          "why": "Quote is on printed p. 426, cited as p. 424 -> page_mismatch naming p. 426."
+        },
+        {
+          "op": "append_to_body",
+          "para_contains": "Building on previous findings on apparent alignment",
+          "text": "The complexity of reading input was also used to place learners on a proficiency scale (Chen & Meurers, 2019, p. 460).",
+          "why": "Page outside the article's range 418–447 -> out_of_range."
+        },
+        {
+          "op": "append_to_body",
+          "para_contains": "Building on previous findings on apparent alignment",
+          "text": "Both experiments supported complexity features as a link between readability and proficiency (Chen & Meurers, 2019, p. 426).",
+          "why": "Paraphrase with a page -> needs_judgement (agent reads the cited page)."
+        },
+        {
+          "op": "replace_in_body",
+          "old": "in recent discourse over the alternatives (Bock, 1986)",
+          "new": "in recent discourse over the alternatives (Bock, 1986, p. 360)",
+          "why": "Page citation to a work whose full text is not supplied -> manual_check_required, not silent."
+        }
+      ],
+      "expect": {
+        "missing_exact": [
+          [
+            "R Core Team",
+            "2015"
+          ]
+        ],
+        "uncited_exact": [
+          "R Development Core Team"
+        ],
+        "pages": [
+          {
+            "pages_cited": "p. 422",
+            "status": "ok"
+          },
+          {
+            "pages_cited": "p. 424",
+            "status": "page_mismatch",
+            "detail_contains": "426"
+          },
+          {
+            "pages_cited": "p. 460",
+            "status": "out_of_range"
+          },
+          {
+            "pages_cited": "p. 426",
+            "status": "needs_judgement"
+          },
+          {
+            "pages_cited": "p. 360",
+            "status": "manual_check_required"
+          }
+        ]
+      }
+    }
+  ]
+}

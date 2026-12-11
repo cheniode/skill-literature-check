@@ -1,0 +1,226 @@
+{
+ "id": "lee26lid",
+ "paper": {
+  "title": "Learning in action: Exploring engagement of L2 learners using multi-source data in online learning",
+  "authors": "Lee, M., Rudzewitz, B., von Keyserlingk, L., Huang, L., Zhou, X., Kuang, X., Ye, Y., Meurers, D., & Chen, X.",
+  "year": 2026,
+  "venue": "Learning and Individual Differences, 128, 102914",
+  "doi": "10.1016/j.lindif.2026.102914",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "apa",
+ "format": "docx",
+ "original": "original.pdf",
+ "manuscript": "manuscript.docx",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 91,
+  "min_citations": 154,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted the reference entry 'Martin, A. J., Ginns, P., & Papworth, B. (2017). Motivation and engagement: Same or differ…'",
+   "why": "Cited work without an entry: 2 citation(s) of Martin (2017) lose their entry.",
+   "expect": {
+    "missing": [
+     [
+      "Martin",
+      "2017"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "year_mismatch",
+   "what": "In-text citation 'Fabriz et al., 2021' changed to 'Fabriz et al., 2022'",
+   "why": "Citation year differs from the reference list: the citation has no entry and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Fabriz",
+      "2022"
+     ]
+    ],
+    "uncited": [
+     "Fabriz, S., Mendzheritskaya, J., & Stehle, S. (2021). Impact"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed 'Kuromiya et al., 2022' from the citation group '(e.g., Boticki et al., 2019; Ifenthaler et al., 2018; Kizilcec et al., 2013; Kur'",
+   "why": "The entry is no longer cited anywhere.",
+   "expect": {
+    "uncited": [
+     "Kuromiya, H., Majumdar, R., Miyabe, G., & Ogata, H. (2022). "
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "name_misspelled",
+   "what": "'Axelson' misspelled as 'Axeslon' in the citation '(Axelson & Flick, 2010; Dixson, 2015)'",
+   "why": "The misspelled citation has no entry (a spelling suggestion should name the right one), and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Axeslon",
+      "2010"
+     ]
+    ],
+    "uncited": [
+     "Axelson, R. D., & Flick, A. (2010). Defining student engagem"
+    ]
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "et_al_misuse",
+   "what": "'Kahu & Nelson, 2018' changed to 'Kahu et al., 2018'",
+   "why": "'et al.' used for a work with only two authors.",
+   "expect": {
+    "finding": {
+     "type": "et_al_misuse",
+     "names": "Kahu"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "chimeric_reference",
+   "what": "First author 'Schildkamp' replaced by 'Whitfield' in the entry and its citation(s); title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author (a typical AI-hallucination pattern).",
+   "expect": {
+    "verify": {
+     "ref_contains": "Whitfield, K., van der Kleij, F. M., Heitink, M. C., Kippers",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1007/s12528-024-09397-2 changed to 10.1007/s12528-024-09379-2 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Çakiroğlu, Ü., Kokoç, M., & Atabay, M. (2024). Online learne",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1007/s12528-024-09397-2"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "title_altered",
+   "what": "Title word 'learning' changed to 'teaching' in 'College student’ online learning behavior characteristics and conseque'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Liu, J., Yang, Y., Ye, Y., & Qi, J. (2024a). College student",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry 'Osei, T., & Rasku, K. (2020). Multimodal dashboards for spoken fluency in classroom dialogue: Insights from trace data. Language Learning Technologies Review, 29(2), 46–67.' and the sentence 'Comparable effects were reported for adaptive reading dashboards (Osei & Rasku, 2020).'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Osei, T., & Rasku, K. (2020). Multimodal dashboards for spok",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_out_of_range",
+   "what": "'(Boekaerts, 2016; Liu et al., 2024b)' changed to '(Boekaerts, 2016, p. 108; Liu et al., 2024b)' (the work spans pp. 76–83)",
+   "why": "Cited page outside the page range of the work.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 108",
+     "status": "out_of_range",
+     "names": "Boekaerts"
+    }
+   }
+  },
+  {
+   "id": "P11",
+   "kind": "page_manual",
+   "what": "'(Nguyen et al., 2020)' changed to '(Nguyen et al., 2020, p. 595)'",
+   "why": "A page citation that can only be checked with the full text: it must be listed for manual checking, not passed silently.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 595",
+     "status": "manual_check_required",
+     "names": "Nguyen"
+    }
+   }
+  },
+  {
+   "id": "P12",
+   "kind": "ampersand_usage",
+   "what": "'Ryan & Deci, 2000' changed to 'Ryan and Deci, 2000'",
+   "why": "'and' inside a parenthetical citation (APA 7 wants '&').",
+   "expect": {
+    "finding": {
+     "type": "ampersand_usage",
+     "names": "Ryan"
+    }
+   }
+  },
+  {
+   "id": "P13",
+   "kind": "style_page_dash",
+   "what": "Page range '201–230' written with a hyphen: '201-230'",
+   "why": "APA 7 page ranges use an en dash.",
+   "expect": {
+    "style": {
+     "rule": "page_dash",
+     "ref_contains": "Hiver, P., Al-Hoorie, A. H., Vitta, J. P., & Wu, J. (2024). "
+    }
+   }
+  },
+  {
+   "id": "P14",
+   "kind": "quote_without_page",
+   "what": "Added the sentence 'As one study put it, \"learners rarely notice feedback that is not tied to their own goals\" (Rosseel, 2012).'",
+   "why": "A direct quotation without a page number (APA 7 requires one).",
+   "expect": {
+    "finding": {
+     "type": "quote_without_page",
+     "names": "Rosseel"
+    }
+   }
+  }
+ ]
+}

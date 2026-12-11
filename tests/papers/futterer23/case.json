@@ -1,0 +1,164 @@
+{
+ "id": "futterer23",
+ "paper": {
+  "title": "ChatGPT in education: global reactions to AI innovations",
+  "authors": "Fütterer, T., Fischer, C., Alekseeva, A., Chen, X., Tate, T., Warschauer, M., & Gerjets, P.",
+  "year": 2023,
+  "venue": "Scientific Reports, 13, 15310",
+  "doi": "10.1038/s41598-023-42227-6",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "numeric",
+ "format": "md",
+ "original": "original.pdf",
+ "manuscript": "manuscript.md",
+ "original_expect": {
+  "mode": "numeric",
+  "min_references": 57,
+  "min_citations": 76,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted reference entry [52] '52. Gunser, V. E., Gottschling, S., Brucker, B., Richter, S., Çakir, D. C., & Ge…'",
+   "why": "Citation [52] has no entry.",
+   "expect": {
+    "missing_number": [
+     52
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "missing_reference",
+   "what": "Added the sentence 'This has been reported repeatedly [60].' citing a number beyond the list",
+   "why": "Citation [60] has no entry.",
+   "expect": {
+    "missing_number": [
+     60
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed the citation [51]",
+   "why": "Entry [51] is no longer cited.",
+   "expect": {
+    "uncited_number": [
+     51
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "malformed_citation",
+   "what": "Citation [11,12] written as [11,12)",
+   "why": "Bracket closed with ')': the citation must still be read and flagged.",
+   "expect": {
+    "finding": {
+     "type": "malformed_citation",
+     "raw": "[11,12)"
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "chimeric_reference",
+   "what": "First author 'Wisniewski' of entry [12] replaced by 'Lindgren'; title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "12. Lindgren, B., Zierer, K., & Hattie, J. The power of feed",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1109/ACCESS.2023.3268224 changed to 10.1109/ACCESS.2032.3268224 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "55. Shoufan, A. Exploring students’ perceptions of ChatGPT: ",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1109/access.2023.3268224"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "title_altered",
+   "what": "Title word 'analysis' changed to 'assessment' in 'Using Twitter for sentiment analysis towards AstraZeneca/Oxford, Pfize'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "49. Marcec, R. & Likic, R. Using Twitter for sentiment asses",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry '58. Nakamura, I. & Ferreira, H. Fine-grained modelling of second language reading: Evidence from a classroom intervention. Journal of Applied Language Analytics 25(3), 36–50. (2021).' and the sentence 'Comparable effects were reported for adaptive reading dashboards [58].'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "58. Nakamura, I. & Ferreira, H. Fine-grained modelling of se",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "page_out_of_range",
+   "what": "Citation [33] changed to [33, p. 995] (the work spans pp. 954–970)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 995",
+     "status": "out_of_range",
+     "number": 33
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_manual",
+   "what": "Citation [30] changed to [30, p. 185]",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 185",
+     "status": "manual_check_required",
+     "number": 30
+    }
+   }
+  }
+ ]
+}

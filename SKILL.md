@@ -1,0 +1,146 @@
+---
+name: literature-check
+description: Check a manuscript's citations and reference list before submission. Verifies that every in-text citation has a reference entry and every entry is cited, checks every reference against literature databases (OpenAlex first, then Crossref and doi.org) to catch fabricated, AI-hallucinated or mis-described references, checks reference formatting against the required style (rule-based APA 7), and checks the page numbers given in citations against the full text, listing the ones the user must check by hand when no full text is available. Works with .docx, LaTeX (.tex + .bib), PDF (including scanned PDFs via an OCR model) and Markdown. Use whenever someone wants to check, audit, proofread or verify references, citations, a bibliography or reference list, or to find fake, missing, uncited or wrongly formatted references, even if they only mention one of these checks.
+---
+
+# Literature check
+
+Scripts are in `scripts/` and tests in `tests/`, inside this skill's folder. Below, `SKILL_DIR` means the absolute path of the folder that contains this file. Run everything with `python3` (3.9+). The core code uses only the standard library. PDF and OCR support use optional packages. End-to-end tests on 25 published CC BY papers with planted problems are frozen in `tests/papers/` (see its README for attribution). Further optional tests (`tests/own_papers/`) run only when `tests/own_papers/config.json` names a local folder of PDFs; those papers are never copied into the skill.
+
+The workflow has five steps. **Never skip step 0**, and never drop a check silently: anything that could not be checked automatically must reach the user as a manual to-do.
+
+## Step 0: Onboarding (every time the skill is activated)
+
+This step checks that the current harness can run the skill. Harnesses include Claude Code, Claude.ai with code execution, the API with sandboxed tools, Codex, Cursor and others.
+
+1. **Can you execute code?** If this harness cannot run shell commands or Python, stop and tell the user:
+   > This skill needs to run Python code and to reach api.openalex.org. Neither is available here. I can read the manuscript and point out obvious citation/reference mismatches, but I **cannot** verify that references exist, and I can't check page numbers reliably.
+   >
+   > **Recommended:** for the full check, use an agent harness that can run code and access the internet, such as Claude Code, Codex CLI, OpenCode or DeepSeek's coding agent, and start the check again there.
+   >
+   > Or should I continue here in limited mode?
+
+   Continue only if the user agrees. In limited mode, label every finding as unverified.
+2. Run the onboarding script. If you already know the manuscript, count its reference entries roughly and pass the number:
+   ```bash
+   python3 SKILL_DIR/scripts/lc_onboard.py --json --expected-refs <N>
+   ```
+   The first run, and any run after the environment changes or 30 days pass, does a **full** check:
+   - Python version and a writable state folder
+   - network access to OpenAlex, Crossref and doi.org
+   - the OpenAlex budget and API key
+   - PDF text extraction and the OCR model
+   - the **whole test suite**: citation extraction, matching, style rules, fabricated-reference detection, format conversion including OCR, page checks, plus a few live database tests costing about $0.003
+
+   Later runs do a quick check of the network, key and budget only, plus a daily check for a newer version of the skill. Use `--full` to force a full check. If the state folder is not writable, which happens in some sandboxes, set `LITCHECK_HOME=<a writable folder>` for all commands.
+3. Read the JSON and act on it:
+   - **`status: ok`**: tell the user in one line that the environment is ready, then continue.
+   - **`status: warn` or `fail`**: before going on, show the user a short list of the problems and what each one means for the results. Take the `impact` field of each check whose status is not `pass`. For example:
+     - a skipped OCR test means scanned PDFs can't be read
+     - a failed live test means the database verification may be unreliable
+     - an unreachable network means references cannot be verified
+
+     Then **ask whether to continue**. Do not continue without confirmation when `status` is `fail`, or when any `tests:*` check failed (as opposed to skipped).
+   - **`needs_api_key: true`**: the free OpenAlex allowance without a key ($0.10/day, about 100 title searches) will not cover this manuscript. A free key raises it to $1/day. Nothing is billed either way: the "cost" is drawn from a free daily allowance, and paying only starts if the user buys prepaid credit. Handle the key in this order:
+     1. **Offer to request a key on the user's behalf.** Explain that this sends their email address to OpenAlex, which then emails them an activation link. Ask for their consent and their email address, and never guess or reuse an address from elsewhere. If they agree, run `python3 SKILL_DIR/scripts/lc_onboard.py --request-key <email>`. Tell them to click the link titled "Activate your OpenAlex API key" (valid 7 days); the key works from then on, with no further step.
+     2. **If they decline, or the request fails**, run `python3 SKILL_DIR/scripts/lc_onboard.py --key-help`. It creates the key file `SKILL_DIR/config/openalex.json` with an empty `api_key` and prints the steps. Show the user those steps, with the file's full path:
+        1. Go to https://openalex.org and sign up, or log in.
+        2. Confirm the email address.
+        3. Open https://openalex.org/settings/api (Settings → API key) and click Copy.
+        4. Open the key file in an editor, paste the key between the quotes of `"api_key"`, and save.
+        5. Tell the agent when it's done.
+
+        **Do not ask the user to paste the key into the chat.** When they say they're done, run `python3 SKILL_DIR/scripts/lc_onboard.py --check-key`, which validates the key without printing it. If they paste the key into the chat anyway, store it with `--set-key <KEY>`, and suggest they revoke and replace it if the chat is logged or shared.
+     3. **If they want neither**, continue without a key. Searches beyond the allowance fall back to Crossref, and anything not checked is marked *skipped* in the report.
+
+     Request answers that need explaining (the script prints the guidance):
+     - *agent_key_exists*: the account already has an assistant-requested key. OpenAlex shows that key only to the assistant that asked for it; the user sees just its last 4 characters in Settings, so it cannot be recovered. Either the user revokes it at openalex.org/settings/api and you request again, or the user copies their own account key from the same page into the key file.
+     - *activation_pending*: a key is already waiting for the user to click the emailed link. OpenAlex resends the email at most once a day.
+     - *429*: too many requests today. Use the manual route.
+
+     **Where the key is stored**: `SKILL_DIR/config/openalex.json`, with file mode 600, inside a folder whose `.gitignore` excludes everything. If the skill folder is read-only, the key goes to `$LITCHECK_HOME/config.json` instead. An `OPENALEX_API_KEY` environment variable takes precedence over both. Never echo the key in chat, and remind the user not to share or commit the skill folder's `config/` directory.
+   - **Missing PDF/OCR packages** (`pdf_text` or `ocr` warnings): this only matters for PDF input or full-text page checks. Ask the user before installing anything, then run `python3 SKILL_DIR/scripts/lc_onboard.py --install-deps`. It installs pypdf, rapidocr and onnxruntime, into a private venv if the system Python is locked, and then re-runs the full check.
+   - **`update.behind` > 0** (check `skill_update`): a newer version of the skill has been published. Tell the user in one or two lines: the installed and the latest version, and the main points of `update.changes`. Ask whether to update now. If they agree, run the command in the check's `impact` (`git -C SKILL_DIR pull --ff-only`), then re-run onboarding, which does a full check with the new version. If `update.local_changes` is true, warn that the skill folder has local edits, and never discard them (no `reset`, no `stash` without asking). If they decline, continue with the installed version. An available update is not a problem and does not need confirmation to continue. The check runs at most once a day; `--check-update` forces it.
+   - **No network to the databases**: tell the user which hosts must be allowed: `api.openalex.org`, `api.crossref.org`, `doi.org`, plus publisher sites for open-access PDFs.
+
+## Step 1: Gather inputs
+
+Ask only for what you don't already know:
+- **The manuscript file**: .docx, .tex (with its .bib in the same folder), .pdf, .md or .txt. Legacy .doc files must be saved as .docx first.
+- **The required citation style.** If the user doesn't say, assume APA 7 and say so. Only APA 7 has automatic rules. For any other style, see step 3.
+- **For page-number checks**:
+  - a folder of PDFs of the cited works, if the user has one (`--fulltext-dir`)
+  - whether open-access PDFs may be downloaded automatically (`--download-oa`). This is free, but publishers sometimes block it.
+
+## Step 2: Run the check
+
+```bash
+python3 SKILL_DIR/scripts/lc_run.py <manuscript> [--style apa7] [--fulltext-dir <dir>] [--download-oa] [--out-dir <dir>]
+```
+The script writes `<manuscript-name>_litcheck/` next to the manuscript, or to `--out-dir`. That folder holds the report plus the intermediate JSON files: document, citations, match, verify, style and pages.
+
+**Annotated copy.** The run also writes a copy of the manuscript with a note on every in-text citation and reference entry, in the manuscript's own format: `<name>.litcheck.docx|tex|md|pdf` in the output folder. The original is never changed. Passed items get a "Check passed" note and no highlight. Problems are highlighted (red: problem, yellow: please check, blue: check by hand), and the note lists each issue. Word: real Word comments. LaTeX: `% LITCHECK LCn` comment lines in the source, problems coloured and numbered `[LCn]` in the PDF, with a notes list at the end; `.bib` files get an annotated copy. Markdown: `<mark>` plus footnotes. PDF: highlight annotations with pop-up notes (needs pypdf). Use `--no-annotate` to skip it.
+
+**Output.** The run writes the annotated copy and `summary.txt`, a short plain-text summary (also printed at the end of the run). No full report is written by default. On request, `python3 SKILL_DIR/scripts/lc_report.py <out-dir> --format auto` writes it in the manuscript's format (Word → Word, LaTeX → LaTeX, PDF → Word), or as `md docx tex html pdf`. PDF export needs LaTeX or LibreOffice. The JSON files in the output folder (`citations.json`, `match.json`, `verify.json`, `style.json`, `pages.json`) hold every detail. The run is quick. Database responses are cached, so re-runs are free.
+
+The individual steps can also be run on their own. Each script has `--help`:
+- `lc_convert.py`: format to JSON
+- `lc_citations.py`: extract citations and parse references
+- `lc_match.py`
+- `lc_verify.py`
+- `lc_style.py`
+- `lc_pages.py`
+- `lc_report.py`: write the detailed report on request (`--format auto md docx tex html pdf`); also builds `summary.txt`
+- `lc_export.py`: convert `report.md` to another format
+- `lc_annotate.py`: write the annotated copy of the manuscript from the results in an output folder
+- `lc_ocr.py`
+
+## Step 3: Review what the scripts cannot decide
+
+Read `summary.txt`, and look up details in the JSON files as needed. Then do the parts that need judgement:
+
+1. **Paraphrase page checks.** Each `needs_judgement` entry in `pages.json` has three parts:
+   - `claim`: the manuscript sentence
+   - `cited_page_text`: the text of the cited page
+   - `best_matching_pages`: pages ranked by keyword overlap
+
+   Read the claim and the page text, and decide whether the page supports the claim. Write your verdicts to `<out-dir>/judgements.json` in this form, then update the annotated copy with `python3 SKILL_DIR/scripts/lc_annotate.py <out-dir>` (your verdicts appear in its notes, marked as the agent's judgement):
+   ```json
+   {"C12": {"verdict": "supported", "note": "p. 247 states sleep improves consolidation in older adults"}}
+   ```
+   Verdicts are `supported`, `not_supported` or `unclear`. If the claim is clearly on another page, name that page in the note.
+2. **Red database results.** For each 🔴 item, look at the closest record in `verify.json` and tell the user what is most likely wrong. It is usually one of these:
+   - wrong DOI
+   - real title with the wrong authors
+   - typo in the title
+   - no such work at all
+
+   Before calling an entry fabricated, check that the parsing in `citations.json` is right: title, authors and year. Say "not found in OpenAlex or Crossref", not "fake". Books, theses, reports, non-English works and very recent papers are covered less well.
+3. **Extraction sanity check.** Skim the manuscript for citation forms the extractor may have missed. Examples are footnote citations, "Smith's 2019 study" with no parentheses, and numeric citations inside an author-date paper. Compare what you see with `citations.json`, and mention anything missing.
+4. **Other styles** (Chicago, Harvard, Vancouver, IEEE, MLA, a journal's house style): no automatic rules exist for these. Review each entry in `citations.json` against the style guide yourself and report problems in the same table format. The matching, verification and page checks still run.
+5. **LaTeX**: BibTeX or biber prints only cited entries, so unused `.bib` entries are listed as info, not errors. The style check covers the bibliography style (biblatex-apa is expected for APA) and the `.bib` fields. Suggest DOI fields from `verify.json`.
+
+## Step 4: Report to the user
+
+Give a **brief summary in your own words**, about 5–10 lines, based on `summary.txt` and your review in Step 3:
+- one line with the totals: citations and entries checked, how many passed
+- the most serious problems, most important first:
+  - references that may be fabricated or wrong (with what is most likely wrong)
+  - citations without an entry, and entries never cited
+  - page numbers outside the cited work
+- how many items need a look, and how many page numbers **the user must check by hand** (no full text). Always mention the hand checks.
+
+Then point to the **annotated copy** of their manuscript (the first path the run printed). Every citation and entry carries a note there:
+- passed items say "Check passed"
+- problems are highlighted, with the reasons
+
+Do not paste long tables or list every finding. The annotated copy holds the details.
+
+**At the end, offer the full report**, e.g. "I can also give you a detailed report (Word, Markdown, LaTeX, HTML or PDF)." If they accept, run `python3 SKILL_DIR/scripts/lc_report.py <out-dir> --format <fmt>` (`auto` = the manuscript's format). Also offer to fix the manuscript or the .bib file. Corrections must come from the database records in `verify.json`, never from memory. Do not edit any file without the user's go-ahead.
+
+## Notes
+
+- **Data sent out**: the text of reference entries, plus titles and DOIs, goes to OpenAlex, Crossref and doi.org. The body of the manuscript is never sent. If `--download-oa` is used, PDFs are fetched from open-access hosts.
+- **Costs (OpenAlex, Dec 2026)**: DOI lookups are free. A title search costs $0.001. One search is needed for each reference without a working DOI, so a 60-reference paper costs at most about $0.06. The budget resets at midnight UTC.
+- **OCR**: pages without a text layer are read by RapidOCR. It runs PaddleOCR PP-OCR models (about 15 MB) with ONNX Runtime on the CPU, so no GPU is needed. Pages read by OCR are listed in the report, because OCR text can contain errors.
+- **What the scripts check**: see `references/apa7-checks.md` for the APA 7 rules that are automated and the ones left to the agent or the user.

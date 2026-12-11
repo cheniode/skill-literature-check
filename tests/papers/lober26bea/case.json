@@ -1,0 +1,158 @@
+{
+ "id": "lober26bea",
+ "paper": {
+  "title": "Using LLMs for Item Creation: Validating the Potential of Automatically Generated Sentence Repetition Test Items for Language Assessment",
+  "authors": "Löber, S., Rudzewitz, B., Chu, Y., He, M., Liu, S., Ye, Y., & Chen, X.",
+  "year": 2026,
+  "venue": "Proceedings of the 21st Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2026)",
+  "doi": null,
+  "license": "CC BY 4.0 (ACL Anthology)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 50,
+  "min_citations": 96,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{spada2015} ('Nina Spada, Julie Li-Ju Shiu, and Yasuyo Tomita. 2015. Validating an e…')",
+   "why": "\\cite{spada2015} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "spada2015"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{yan2020} changed to \\citep{ya2n020}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "ya2n020"
+    ],
+    "uncited_key": [
+     "yan2020"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{popham2000}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "popham2000"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'McGuire' replaced by 'Brennan' in \\bibitem{mcguire2025}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Michael Brennan and Jenifer Larson-Hall. 2025. Assessing Whi",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{lindqvist2020} 'Kwame Lindqvist and Sofia Kowalczyk. 2020. Teacher-mediated modelling of learner engagement in online courses: A multi-site replication. Journal of Applied Language Analytics, 21(3):22–45.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{lindqvist2020}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Kwame Lindqvist and Sofia Kowalczyk. 2020. Teacher-mediated ",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citep{ortega2002} changed to \\citep[][p.~31]{ortega2002} (the work spans pp. 3–6)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 31",
+     "status": "out_of_range",
+     "key": "ortega2002"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citep{lober2024} changed to \\citep[][p.~127]{lober2024}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 127",
+     "status": "manual_check_required",
+     "key": "lober2024"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{leeuw2015}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "leeuw2015"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{solon2019} ('Megan Solon, Hae In Park, Carly Henderson, and Marzieh Dehghan-Chalesh…')",
+   "why": "\\cite{solon2019} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "solon2019"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{doughty2024,vanzo2025} changed to \\citep{doughty2024,vazno2025}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "vazno2025"
+    ],
+    "uncited_key": [
+     "vanzo2025"
+    ]
+   }
+  }
+ ]
+}

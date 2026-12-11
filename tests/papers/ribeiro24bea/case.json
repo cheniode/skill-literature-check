@@ -1,0 +1,179 @@
+{
+ "id": "ribeiro24bea",
+ "paper": {
+  "title": "Explainable AI in Language Learning: Linking Empirical Evidence and Theoretical Concepts in Proficiency and Readability Modeling of Portuguese",
+  "authors": "Ribeiro-Flucht, L., Chen, X., & Meurers, D.",
+  "year": 2024,
+  "venue": "Proceedings of the 19th Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2024), 199–209",
+  "doi": null,
+  "license": "CC BY 4.0 (ACL Anthology)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 46,
+  "min_citations": 47,
+  "missing": [],
+  "uncited": [
+   [
+    "raw",
+    "Council of Europe. 2001. Common European Framework of Refere"
+   ],
+   [
+    "raw",
+    "Soroosh Akef, Amália Mendes, Detmar Meurers, and Patrick Reb"
+   ]
+  ],
+  "notes": [
+   "'Akef et al., 2024' is cited without parentheses, so the checker counts the Akef et al. entry as uncited.",
+   "'(CEFR, Council of Europe)' is cited without a year, so the Council of Europe (2001) entry counts as uncited."
+  ]
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": [
+    [
+     "key",
+     "akef2024"
+    ],
+    [
+     "key",
+     "europe2001"
+    ]
+   ]
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{bulte2020} ('Bram Bulté and Hanne Roothooft. 2020. Investigating the interrelations…')",
+   "why": "\\cite{bulte2020} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "bulte2020"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{chen2016} changed to \\citep{chne2016}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "chne2016"
+    ],
+    "uncited_key": [
+     "chen2016"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "\\citep[e.g.][]{korniichuk2021,nguyen2022} changed to \\citep[e.g.][]{nguyen2022}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "korniichuk2021"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Benjamin' replaced by 'Delgado' in \\bibitem{benjamin2012}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Rebekah George Delgado. 2012. Reconstructing readability: Re",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{osei2021} 'Sofia Osei and Maren Rasku. 2021. Gamified scaffolding of spoken fluency in classroom dialogue: Evidence from a classroom intervention. Journal of Educational Trace Data, 8(1):21–34.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{osei2021}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Sofia Osei and Maren Rasku. 2021. Gamified scaffolding of sp",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citep{soares2017} changed to \\citep[][p.~1106]{soares2017} (the work spans pp. 1065–1081)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 1106",
+     "status": "out_of_range",
+     "key": "soares2017"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citet{crossley2011} changed to \\citet[p.~562]{crossley2011}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 562",
+     "status": "manual_check_required",
+     "key": "crossley2011"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "\\citep[e.g.][]{ortega2003,lu2010,bulte2020} changed to \\citep[e.g.][]{ortega2003,bulte2020}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "lu2010"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{hartmann2018} ('Nathan S Hartmann, Gustavo H Paetzold, and Sandra M Aluísio. 2018. Sim…')",
+   "why": "\\cite{hartmann2018} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "hartmann2018"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citet{evers2013} changed to \\citet{evres2013}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "evres2013"
+    ],
+    "uncited_key": [
+     "evers2013"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "id": "ribeiro26bea",
+ "paper": {
+  "title": "From Dialogue to Learner Modeling: Identifying Candidate Signals of Productive Use in LLM-Based Grammar Practice",
+  "authors": "Ribeiro-Flucht, L., Huang, L., & Chen, X.",
+  "year": 2026,
+  "venue": "Proceedings of the 21st Workshop on Innovative Use of NLP for Building Educational Applications (BEA 2026)",
+  "doi": null,
+  "license": "CC BY 4.0 (ACL Anthology)",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 28,
+  "min_citations": 27,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{borchers2024} ('Conrad Borchers, Kexin Yang, Jionghao Lin, Nikol Rummel, Kenneth R. Ko…')",
+   "why": "\\cite{borchers2024} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "borchers2024"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citet{cornillie2025} changed to \\citet{conrillie2025}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "conrillie2025"
+    ],
+    "uncited_key": [
+     "cornillie2025"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "\\citep{du2025,panagiotidis2024} changed to \\citep{du2025}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "panagiotidis2024"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Schmid' replaced by 'Castellano' in \\bibitem{schmid2018}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Hans-Jörg Castellano. 2018. Unifying entrenched tokens and s",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{okonkwo2017} 'Tobenna Okonkwo and Sofia Castellano. 2017. Fine-grained scaffolding of vocabulary uptake in adolescent learners: A design-based study. Journal of Applied Language Analytics, 27(2):125–143.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{okonkwo2017}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Tobenna Okonkwo and Sofia Castellano. 2017. Fine-grained sca",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citet{ribeiroflucht2025} changed to \\citet[p.~1012]{ribeiroflucht2025} (the work spans pp. 978–987)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 1012",
+     "status": "out_of_range",
+     "key": "ribeiroflucht2025"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citep{lyster1997} changed to \\citep[][p.~38]{lyster1997}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 38",
+     "status": "manual_check_required",
+     "key": "lyster1997"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "\\citep{ellis2015,pannell2017} changed to \\citep{ellis2015}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "pannell2017"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{suzuki2024} ('Yuichi Suzuki. 2024. Skill acquisition theory: Learningto-use and usag…')",
+   "why": "\\cite{suzuki2024} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "suzuki2024"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{ellis2015} changed to \\citep{elils2015}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "elils2015"
+    ],
+    "uncited_key": [
+     "ellis2015"
+    ]
+   }
+  }
+ ]
+}

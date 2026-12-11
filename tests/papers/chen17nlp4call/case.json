@@ -1,0 +1,183 @@
+{
+ "id": "chen17nlp4call",
+ "paper": {
+  "title": "Challenging Learners in Their Individual Zone of Proximal Development Using Pedagogic Developmental Benchmarks of Syntactic Complexity",
+  "authors": "Chen, X., & Meurers, D.",
+  "year": 2017,
+  "venue": "Proceedings of the Joint 6th Workshop on NLP for CALL and 2nd Workshop on NLP for Research on Language Acquisition at NoDaLiDa 2017, 8–17",
+  "doi": null,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 60,
+  "min_citations": 105,
+  "missing": [
+   [
+    "name",
+    "Vygotsky",
+    "1976"
+   ]
+  ],
+  "uncited": [
+   [
+    "raw",
+    "Lev Semenovich Vygotsky. 1986. Thought and Language. MIT Pre"
+   ]
+  ],
+  "notes": [
+   "Text cites (ZPD; Vygotsky, 1976); the reference list has Vygotsky (1986)."
+  ]
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [
+    [
+     "key",
+     "vygotsky1976"
+    ]
+   ],
+   "uncited": [
+    [
+     "key",
+     "vygotsky1986"
+    ]
+   ]
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{murakami2013} ('Akira Murakami. 2013. Individual Variation and the Role of L1 in the L…')",
+   "why": "\\cite{murakami2013} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "murakami2013"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{lu2011,ferris1994,ishikawa1995} changed to \\citep{lu2011,ferris1994,isihkawa1995}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "isihkawa1995"
+    ],
+    "uncited_key": [
+     "ishikawa1995"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "\\citep{vyatkina2013,tono2004} changed to \\citep{vyatkina2013}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "tono2004"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Henry' replaced by 'Okafor' in \\bibitem{henry1996}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Kathryn Okafor. 1996. Early l2 writing development: A study ",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1111/lang.12233 changed to 10.1111/lang.12323 in \\bibitem{meurers2017}",
+   "why": "The DOI no longer points to this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Detmar Meurers and Markus Dickinson. 2017. Evidence and inte",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1111/lang.12233"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{quintero2019} 'Elif Quintero and Kwame Ferreira. 2019. Corpus-informed scaffolding of syntactic development in EFL writing: A latent profile study. International Journal of Adaptive Language Learning, 22(3):37–51.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{quintero2019}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Elif Quintero and Kwame Ferreira. 2019. Corpus-informed scaf",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_out_of_range",
+   "what": "\\citet{norrby2007} changed to \\citet[p.~93]{norrby2007} (the work spans pp. 45–68)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 93",
+     "status": "out_of_range",
+     "key": "norrby2007"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "page_manual",
+   "what": "\\citep{vyatkina2013} changed to \\citep[][p.~12]{vyatkina2013}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 12",
+     "status": "manual_check_required",
+     "key": "vyatkina2013"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{foster1996}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "foster1996"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{hunston2002} ('Susan Hunston. 2002. Corpora in Applied Linguistics. Cambridge Univers…')",
+   "why": "\\cite{hunston2002} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "hunston2002"
+    ]
+   }
+  }
+ ]
+}

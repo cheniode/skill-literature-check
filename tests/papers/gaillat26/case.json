@@ -1,0 +1,158 @@
+{
+ "id": "gaillat26",
+ "paper": {
+  "title": "Using LLMs for feature extraction: the case of language functions with deixis",
+  "authors": "Gaillat, T., Chen, X., & Sagirov, N.",
+  "year": 2026,
+  "venue": "Proceedings of NLP4CALL 2026, 119–129",
+  "doi": null,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 17,
+  "min_citations": 37,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{daniel2023} ('Vila-Suero Daniel and Aranda Francisco. 2023. Argilla - Open-source fr…')",
+   "why": "\\cite{daniel2023} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "daniel2023"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep[][CEFR]{europe2001} changed to \\citep[][CEFR]{euorpe2001}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "euorpe2001"
+    ],
+    "uncited_key": [
+     "europe2001"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{cornish1999}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "cornish1999"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Ellis' replaced by 'Kowalski' in \\bibitem{ellis1994}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Rod Kowalski. 1994. The Study of Second Language Acquisition",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{srlie2019} 'Priya Sørlie and Ingrid Okonkwo. 2019. Corpus-informed modelling of syntactic development in EFL writing: A multi-site replication. Language Learning Technologies Review, 12(2):92–104.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{srlie2019}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Priya Sørlie and Ingrid Okonkwo. 2019. Corpus-informed model",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citep{mallart2023} changed to \\citep[][p.~312]{mallart2023} (the work spans pp. 281–287)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 312",
+     "status": "out_of_range",
+     "key": "mallart2023"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citep{okeeffe2017} changed to \\citep[][p.~458]{okeeffe2017}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 458",
+     "status": "manual_check_required",
+     "key": "okeeffe2017"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "\\citep{halliday1976,stirling2002} changed to \\citep{stirling2002}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "halliday1976"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{dubois2023} ('Tanguy Dubois, Magali Paquot, and Benedikt Szmrecsanyi. 2023. Alternat…')",
+   "why": "\\cite{dubois2023} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "dubois2023"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{gaillat2016} changed to \\citep{galilat2016}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "galilat2016"
+    ],
+    "uncited_key": [
+     "gaillat2016"
+    ]
+   }
+  }
+ ]
+}

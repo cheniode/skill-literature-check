@@ -1,0 +1,226 @@
+{
+ "id": "ludewig23",
+ "paper": {
+  "title": "What makes domain knowledge difficult? Word usage frequency from SUBTLEX and dlexDB explains knowledge item difficulty",
+  "authors": "Ludewig, U., Alscher, P., Chen, X., & McElvany, N.",
+  "year": 2023,
+  "venue": "Behavior Research Methods, 55, 2621–2637",
+  "doi": "10.3758/s13428-022-01918-0",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "apa",
+ "format": "docx",
+ "original": "original.pdf",
+ "manuscript": "manuscript.docx",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 59,
+  "min_citations": 78,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted the reference entry 'Fitzgerald, J., Elmore, J., Koons, H., Hiebert, E. H., Bowen, K., Sanford-Moore, E. E., & …'",
+   "why": "Cited work without an entry: 2 citation(s) of Fitzgerald (2015) lose their entry.",
+   "expect": {
+    "missing": [
+     [
+      "Fitzgerald",
+      "2015"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "year_mismatch",
+   "what": "In-text citation 'Care et al., 2018' changed to 'Care et al., 2019'",
+   "why": "Citation year differs from the reference list: the citation has no entry and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Care",
+      "2019"
+     ]
+    ],
+    "uncited": [
+     "Care, E., Griffin, P., & Wilson, M. (2018). Assessment and T"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed 'Akinwande et al., 2015' from the citation group '(critical VIF>5; Akinwande et al., 2015)'",
+   "why": "The entry is no longer cited anywhere.",
+   "expect": {
+    "uncited": [
+     "Akinwande, M. O., Dikko, H. G., & Samson, A. (2015). Varianc"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "name_misspelled",
+   "what": "'Cramer' misspelled as 'Craemr' in the citation '(Cramer & Toff, 2017)'",
+   "why": "The misspelled citation has no entry (a spelling suggestion should name the right one), and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Craemr",
+      "2017"
+     ]
+    ],
+    "uncited": [
+     "Cramer, K. J., & Toff, B. (2017). The fact of experience: Re"
+    ]
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "et_al_misuse",
+   "what": "'e.g., types and qualities of knowledge: De Jong & Ferguson-Hessler, 1996' changed to 'e.g., types and qualities of knowledge: De Jong et al., 1996'",
+   "why": "'et al.' used for a work with only two authors.",
+   "expect": {
+    "finding": {
+     "type": "et_al_misuse",
+     "names": "De Jong"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "chimeric_reference",
+   "what": "First author 'Gierl' replaced by 'Castellano' in the entry and its citation(s); title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author (a typical AI-hallucination pattern).",
+   "expect": {
+    "verify": {
+     "ref_contains": "Castellano, M. J., Bulut, O., Guo, Q., & Zhang, X. (2017). D",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1037/cbs0000267 changed to 10.1037/cbs0000276 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Martinez Gutierrez, N., & Cribbie, R. (2021). Incidence and ",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1037/cbs0000267"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "title_altered",
+   "what": "Title word 'effect' changed to 'impact' in 'The word frequency effect in first-and second-language word recognitio'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Diependaele, K., Lemhöfer, K., & Brysbaert, M. (2013). The w",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry 'Sørlie, T., & Delacroix, I. (2018). Corpus-informed profiling of vocabulary uptake in adolescent learners: Evidence from a classroom intervention. Language Learning Technologies Review, 27(2), 272–294.' and the sentence 'Comparable effects were reported for adaptive reading dashboards (Sørlie & Delacroix, 2018).'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Sørlie, T., & Delacroix, I. (2018). Corpus-informed profilin",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_out_of_range",
+   "what": "'(mathematical chemistry; Segedinac et al., 2018)' changed to '(mathematical chemistry; Segedinac et al., 2018, p. 705)' (the work spans pp. 670–680)",
+   "why": "Cited page outside the page range of the work.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 705",
+     "status": "out_of_range",
+     "names": "Segedinac"
+    }
+   }
+  },
+  {
+   "id": "P11",
+   "kind": "page_manual",
+   "what": "'(Brysbaert et al., 2018)' changed to '(Brysbaert et al., 2018, p. 46)'",
+   "why": "A page citation that can only be checked with the full text: it must be listed for manual checking, not passed silently.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 46",
+     "status": "manual_check_required",
+     "names": "Brysbaert"
+    }
+   }
+  },
+  {
+   "id": "P12",
+   "kind": "ampersand_usage",
+   "what": "'also called “auxiliary variables”: Mustillo & Kwon, 2015' changed to 'also called “auxiliary variables”: Mustillo and Kwon, 2015'",
+   "why": "'and' inside a parenthetical citation (APA 7 wants '&').",
+   "expect": {
+    "finding": {
+     "type": "ampersand_usage",
+     "names": "Mustillo"
+    }
+   }
+  },
+  {
+   "id": "P13",
+   "kind": "style_page_dash",
+   "what": "Page range '1–22' written with a hyphen: '1-22'",
+   "why": "APA 7 page ranges use an en dash.",
+   "expect": {
+    "style": {
+     "rule": "page_dash",
+     "ref_contains": "Friedman, J., Hastie, T., & Tibshirani, R. (2010). Regulariz"
+    }
+   }
+  },
+  {
+   "id": "P14",
+   "kind": "quote_without_page",
+   "what": "Added the sentence 'As one study put it, \"engagement is best understood as a dynamic, context-sensitive state\" (Carpini & Keeter, 1996).'",
+   "why": "A direct quotation without a page number (APA 7 requires one).",
+   "expect": {
+    "finding": {
+     "type": "quote_without_page",
+     "names": "Carpini"
+    }
+   }
+  }
+ ]
+}

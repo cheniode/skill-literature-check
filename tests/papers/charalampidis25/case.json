@@ -1,0 +1,164 @@
+{
+ "id": "charalampidis25",
+ "paper": {
+  "title": "Leveraging the Intuitions of Lay People on Linguistic Complexity for Automatic Sentence Readability Assessment",
+  "authors": "Charalampidis, I., & Chen, X.",
+  "year": 2025,
+  "venue": "CEUR Workshop Proceedings",
+  "doi": null,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "numeric",
+ "format": "md",
+ "original": "original.pdf",
+ "manuscript": "manuscript.md",
+ "original_expect": {
+  "mode": "numeric",
+  "min_references": 40,
+  "min_citations": 65,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted reference entry [28] '[28] J. Surowiecki, The Wisdom of Crowds: Why the Many Are Smarter Than the Few …'",
+   "why": "Citation [28] has no entry.",
+   "expect": {
+    "missing_number": [
+     28
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "missing_reference",
+   "what": "Added the sentence 'This has been reported repeatedly [43].' citing a number beyond the list",
+   "why": "Citation [43] has no entry.",
+   "expect": {
+    "missing_number": [
+     43
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed the citation [30]",
+   "why": "Entry [30] is no longer cited.",
+   "expect": {
+    "uncited_number": [
+     30
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "malformed_citation",
+   "what": "Citation [26, 14, 40] written as [26, 14, 40)",
+   "why": "Bracket closed with ')': the citation must still be read and flagged.",
+   "expect": {
+    "finding": {
+     "type": "malformed_citation",
+     "raw": "[26, 14, 40)"
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "chimeric_reference",
+   "what": "First author 'Devlin' of entry [21] replaced by 'Castellano'; title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "[21] J. Castellano, M.-W. Chang, K. Lee, K. Toutanova, BERT:",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1111/modl.12213 changed to 10.1111/modl.12231 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "[6] Y.-T. Sung, W.-C. Lin, S. B. Dyson, K.-E. Chang, Y.-C. C",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1111/modl.12213"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "title_altered",
+   "what": "Title word 'language' changed to 'linguistic' in 'Unlocking language: The classic readability studies, Professional Comm'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "[10] W. Dubay, Unlocking linguistic: The classic readability",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry '[41] E. Quintero, L. Haldane, Teacher-mediated modelling of spoken fluency in classroom dialogue: A multi-site replication, Journal of Applied Language Analytics 27 (2021) 148–161.' and the sentence 'Comparable effects were reported for adaptive reading dashboards [41].'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "[41] E. Quintero, L. Haldane, Teacher-mediated modelling of ",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "page_out_of_range",
+   "what": "Citation [29] changed to [29, p. 92] (the work spans pp. 1–67)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 92",
+     "status": "out_of_range",
+     "number": 29
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_manual",
+   "what": "Citation [2] changed to [2, p. 38]",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 38",
+     "status": "manual_check_required",
+     "number": 2
+    }
+   }
+  }
+ ]
+}

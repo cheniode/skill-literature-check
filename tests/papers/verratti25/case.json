@@ -1,0 +1,226 @@
+{
+ "id": "verratti25",
+ "paper": {
+  "title": "NLP-powered quantitative verification of the English Grammar Profile's structure-level assignment",
+  "authors": "Verratti-Souto, D., Sagirov, N., & Chen, X.",
+  "year": 2025,
+  "venue": "Annual Review of Applied Linguistics, 45, 109–130",
+  "doi": "10.1017/S0267190525100093",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "apa",
+ "format": "docx",
+ "original": "original.pdf",
+ "manuscript": "manuscript.docx",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 44,
+  "min_citations": 62,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted the reference entry 'Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement for categorical…'",
+   "why": "Cited work without an entry: 1 citation(s) of Landis (1977) lose their entry.",
+   "expect": {
+    "missing": [
+     [
+      "Landis",
+      "1977"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "year_mismatch",
+   "what": "In-text citation 'Kim, 2014' changed to 'Kim, 2015'",
+   "why": "Citation year differs from the reference list: the citation has no entry and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Kim",
+      "2015"
+     ]
+    ],
+    "uncited": [
+     "Kim, J. Y. (2014). Predicting L2 writing proficiency using l"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed the only citation '(Council of Europe, 2005)'",
+   "why": "The entry is no longer cited anywhere.",
+   "expect": {
+    "uncited": [
+     "Council of Europe. (2005). Reference level descriptions for "
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "name_misspelled",
+   "what": "'Corder' misspelled as 'Coredr' in the citation '(Corder, 1975; James, 1990)'",
+   "why": "The misspelled citation has no entry (a spelling suggestion should name the right one), and the entry is no longer cited.",
+   "expect": {
+    "missing": [
+     [
+      "Coredr",
+      "1975"
+     ]
+    ],
+    "uncited": [
+     "Corder, S. P. (1975). Error analysis, interlanguage and seco"
+    ]
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "et_al_misuse",
+   "what": "'North & Piccardo, 2019' changed to 'North et al., 2019'",
+   "why": "'et al.' used for a work with only two authors.",
+   "expect": {
+    "finding": {
+     "type": "et_al_misuse",
+     "names": "North"
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "chimeric_reference",
+   "what": "First author 'James' replaced by 'Varga' in the entry and its citation(s); title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author (a typical AI-hallucination pattern).",
+   "expect": {
+    "verify": {
+     "ref_contains": "Varga, C. (1990). Learner language. Language Teaching, 23(4)",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1017/S0272263102002024 changed to 10.1017/S0272263102002042 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Ellis, N. C. (2002). Frequency effects in language processin",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1017/s0272263102002024"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "title_altered",
+   "what": "Title word 'analysis' changed to 'assessment' in 'Definite and indefinite article accuracy in learner English: A multifa'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Derkach, K., & Alexopoulou, T. (2024). Definite and indefini",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry 'Nakamura, M., & Varga, S. (2018). Multimodal feedback on learner engagement in online courses: Evidence from a classroom intervention. Journal of Educational Trace Data, 13(1), 84–104.' and the sentence 'Comparable effects were reported for adaptive reading dashboards (Nakamura & Varga, 2018).'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Nakamura, M., & Varga, S. (2018). Multimodal feedback on lea",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_out_of_range",
+   "what": "'(e.g., Bulté & Housen, 2012; Ortega, 2003)' changed to '(e.g., Bulté & Housen, 2012; Ortega, 2003, p. 543)' (the work spans pp. 492–518)",
+   "why": "Cited page outside the page range of the work.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 543",
+     "status": "out_of_range",
+     "names": "Ortega"
+    }
+   }
+  },
+  {
+   "id": "P11",
+   "kind": "page_manual",
+   "what": "'(e.g., Brezina & Pallotti, 2019; Casal & Lee, 2019; Kim, 2015)' changed to '(e.g., Brezina & Pallotti, 2019; Casal & Lee, 2019, p. 52; Kim, 2015)'",
+   "why": "A page citation that can only be checked with the full text: it must be listed for manual checking, not passed silently.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 52",
+     "status": "manual_check_required",
+     "names": "Casal"
+    }
+   }
+  },
+  {
+   "id": "P12",
+   "kind": "ampersand_usage",
+   "what": "'Saville & Hawkey, 2010' changed to 'Saville and Hawkey, 2010'",
+   "why": "'and' inside a parenthetical citation (APA 7 wants '&').",
+   "expect": {
+    "finding": {
+     "type": "ampersand_usage",
+     "names": "Saville"
+    }
+   }
+  },
+  {
+   "id": "P13",
+   "kind": "style_page_dash",
+   "what": "Page range '96–129' written with a hyphen: '96-129'",
+   "why": "APA 7 page ranges use an en dash.",
+   "expect": {
+    "style": {
+     "rule": "page_dash",
+     "ref_contains": "Alexopoulou, T., Geertzen, J., Korhonen, A., & Meurers, D. ("
+    }
+   }
+  },
+  {
+   "id": "P14",
+   "kind": "quote_without_page",
+   "what": "Added the sentence 'As one study put it, \"complexity measures are only meaningful relative to the task\" (Bulté & Housen, 2012).'",
+   "why": "A direct quotation without a page number (APA 7 requires one).",
+   "expect": {
+    "finding": {
+     "type": "quote_without_page",
+     "names": "Bulté"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+ "id": "lee26dib",
+ "paper": {
+  "title": "Triangulating multimodal data: Data of interaction logs, learning achievement, and motivation of L2 learners in a computer-assisted language learning environment",
+  "authors": "Lee, M., Rudzewitz, B., Ye, Y., Huang, L., Chu, Y., Zhou, X., & Chen, X.",
+  "year": 2026,
+  "venue": "Data in Brief, 64, 112426",
+  "doi": "10.1016/j.dib.2025.112426",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "numeric",
+ "format": "md",
+ "original": "original.pdf",
+ "manuscript": "manuscript.md",
+ "original_expect": {
+  "mode": "numeric",
+  "min_references": 14,
+  "min_citations": 17,
+  "missing": [],
+  "uncited": [],
+  "notes": [
+   "Citation '[3,4,14)' is closed with a parenthesis instead of a bracket."
+  ]
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted reference entry [13] '[13] M.D. Dixson, Measuring student engagement in online course: the online stud…'",
+   "why": "Citation [13] has no entry.",
+   "expect": {
+    "missing_number": [
+     13
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "missing_reference",
+   "what": "Added the sentence 'This has been reported repeatedly [17].' citing a number beyond the list",
+   "why": "Citation [17] has no entry.",
+   "expect": {
+    "missing_number": [
+     17
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed the citation [8]",
+   "why": "Entry [8] is no longer cited.",
+   "expect": {
+    "uncited_number": [
+     8
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "malformed_citation",
+   "what": "Citation [1,2] written as [1,2)",
+   "why": "Bracket closed with ')': the citation must still be read and flagged.",
+   "expect": {
+    "finding": {
+     "type": "malformed_citation",
+     "raw": "[1,2)"
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "chimeric_reference",
+   "what": "First author 'Jansen' of entry [14] replaced by 'Andersson'; title, journal and DOI unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "[14] R.S. Andersson, A. van Leeuwen, J. Janssen, R. Conijn, ",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "wrong_doi",
+   "what": "DOI 10.1002/pits.22845 changed to 10.1002/pits.22854 (two digits swapped)",
+   "why": "The DOI no longer points to this work; the correct DOI should be suggested.",
+   "expect": {
+    "verify": {
+     "ref_contains": "[11] F. Wang, C. Jiang, R.B. King, S.O. Leung, Motivated str",
+     "verdict_in": [
+      "doi_mismatch",
+      "doi_not_registered"
+     ],
+     "correct_doi": "10.1002/pits.22845"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "title_altered",
+   "what": "Title word 'reading' changed to 'writing' in 'Developing a pedagogically oriented interactive reading tool with teac'",
+   "why": "The title no longer matches the database record (the DOI still resolves): a title discrepancy should be reported.",
+   "expect": {
+    "verify": {
+     "ref_contains": "[7] M. Lee, B. Rudzewitz, X. Chen, Developing a pedagogicall",
+     "verdict_in": [
+      "verified",
+      "verified_with_issues",
+      "uncertain"
+     ],
+     "discrepancy_contains": "title"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "fabricated_reference",
+   "what": "Added the invented entry '[15] L. Abernathy, I. Quintero, Corpus-informed dashboards for syntactic development in EFL writing: A design-based study, International Journal of Adaptive Language Learning 12 (2019) 295–309.' and the sentence 'Comparable effects were reported for adaptive reading dashboards [15].'",
+   "why": "Authors, title and journal are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "[15] L. Abernathy, I. Quintero, Corpus-informed dashboards f",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "page_out_of_range",
+   "what": "Citation [3] changed to [3, p. 96] (the work spans pp. 64–71)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 96",
+     "status": "out_of_range",
+     "number": 3
+    }
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "page_manual",
+   "what": "Citation [6] changed to [6, p. 2]",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 2",
+     "status": "manual_check_required",
+     "number": 6
+    }
+   }
+  }
+ ]
+}

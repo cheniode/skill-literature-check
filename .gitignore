@@ -1,0 +1,9 @@
+# API key and other per-user settings (never commit)
+config/
+# local path to the user's own (non-shareable) papers
+tests/own_papers/config.json
+# Python caches
+__pycache__/
+*.pyc
+# outputs of trial runs
+*.litcheck.*

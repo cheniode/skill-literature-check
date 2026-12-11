@@ -1,0 +1,158 @@
+{
+ "id": "chen16ctap",
+ "paper": {
+  "title": "CTAP: A Web-Based Tool Supporting Automatic Complexity Analysis",
+  "authors": "Chen, X., & Meurers, D.",
+  "year": 2016,
+  "venue": "Proceedings of the Workshop on Computational Linguistics for Linguistic Complexity (CL4LC), 113–119",
+  "doi": null,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/"
+ },
+ "family": "acl",
+ "format": "tex",
+ "original": "original.pdf",
+ "manuscript": "manuscript.tex",
+ "original_expect": {
+  "mode": "author-date",
+  "min_references": 16,
+  "min_citations": 15,
+  "missing": [],
+  "uncited": [],
+  "notes": []
+ },
+ "manuscript_expect": {
+  "baseline": {
+   "missing": [],
+   "uncited": []
+  }
+ },
+ "changes": [
+  {
+   "id": "P1",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{housen2015} ('Alex Housen. 2015. L2 complexity—a difficult(y) matter. Oral presentat…')",
+   "why": "\\cite{housen2015} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "housen2015"
+    ]
+   }
+  },
+  {
+   "id": "P2",
+   "kind": "wrong_cite_key",
+   "what": "\\citep{mcnamara2014} changed to \\citep{mcanmara2014}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "mcanmara2014"
+    ],
+    "uncited_key": [
+     "mcnamara2014"
+    ]
+   }
+  },
+  {
+   "id": "P3",
+   "kind": "uncited_reference",
+   "what": "Removed \\citep{dehghani2016}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "dehghani2016"
+    ]
+   }
+  },
+  {
+   "id": "P4",
+   "kind": "chimeric_reference",
+   "what": "First author 'Collins-Thompson' replaced by 'Okafor' in \\bibitem{collinsthompson2014}; title and venue unchanged",
+   "why": "A real paper attributed to the wrong author.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Kevyn Okafor. 2014. Computational assessment of text readabi",
+     "verdict_in": [
+      "author_mismatch"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P5",
+   "kind": "fabricated_reference",
+   "what": "Added the invented \\bibitem{osei2018} 'Priya Osei and Elif Castellano. 2018. Multimodal benchmarks for syntactic development in EFL writing: Insights from trace data. Journal of Applied Language Analytics, 25(4):284–305.' and the sentence 'Comparable effects were reported for adaptive reading dashboards \\citep{osei2018}.'",
+   "why": "Authors, title and venue are made up: no database has this work.",
+   "expect": {
+    "verify": {
+     "ref_contains": "Priya Osei and Elif Castellano. 2018. Multimodal benchmarks ",
+     "verdict_in": [
+      "not_found"
+     ]
+    }
+   }
+  },
+  {
+   "id": "P6",
+   "kind": "page_out_of_range",
+   "what": "\\citep{hancke2012} changed to \\citep[][p.~1105]{hancke2012} (the work spans pp. 1063–1080)",
+   "why": "Cited page outside the work's page range.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 1105",
+     "status": "out_of_range",
+     "key": "hancke2012"
+    }
+   }
+  },
+  {
+   "id": "P7",
+   "kind": "page_manual",
+   "what": "\\citet{benjamin2012} changed to \\citet[p.~64]{benjamin2012}",
+   "why": "A page citation that needs the full text: it must be listed for manual checking.",
+   "expect": {
+    "page": {
+     "pages_cited": "p. 64",
+     "status": "manual_check_required",
+     "key": "benjamin2012"
+    }
+   }
+  },
+  {
+   "id": "P8",
+   "kind": "uncited_reference",
+   "what": "\\citep{rescher1998,ellis2003} changed to \\citep{rescher1998}",
+   "why": "The \\bibitem is no longer cited.",
+   "expect": {
+    "uncited_key": [
+     "ellis2003"
+    ]
+   }
+  },
+  {
+   "id": "P9",
+   "kind": "missing_reference",
+   "what": "Deleted \\bibitem{vajjala2015} ('Sowmya Vajjala. 2015. Analyzing Text Complexity and Text Simplificatio…')",
+   "why": "\\cite{vajjala2015} has no bibliography entry.",
+   "expect": {
+    "missing_key": [
+     "vajjala2015"
+    ]
+   }
+  },
+  {
+   "id": "P10",
+   "kind": "wrong_cite_key",
+   "what": "\\citet{wolfequintero1998} changed to \\citet{woflequintero1998}",
+   "why": "Undefined key (a similar key should be suggested); the entry is no longer cited.",
+   "expect": {
+    "missing_key": [
+     "woflequintero1998"
+    ],
+    "uncited_key": [
+     "wolfequintero1998"
+    ]
+   }
+  }
+ ]
+}
