@@ -84,3 +84,7 @@ python3 tests/run_tests.py            # offline
 python3 tests/run_tests.py --live     # plus live database tests (about $0.003 of the free OpenAlex allowance)
 python3 scripts/lc_onboard.py --full --test-suite   # onboarding with the whole suite instead of the smoke test
 ```
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The test papers in `tests/papers/` are published papers under their own CC BY 4.0 licences; see `tests/papers/README.md` for attribution.

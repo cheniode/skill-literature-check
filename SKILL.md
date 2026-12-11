@@ -1,6 +1,7 @@
 ---
 name: literature-check
 description: Check a manuscript's citations and reference list before submission. Verifies that every in-text citation has a reference entry and every entry is cited, checks every reference against literature databases (OpenAlex first, then Crossref and doi.org) to catch fabricated, AI-hallucinated or mis-described references, checks reference formatting against the required style (rule-based APA 7, IEEE, Vancouver, ACL, Springer LNCS and Chicago author-date; other styles reviewed by the agent), and checks the page numbers given in citations against the full text, listing the ones the user must check by hand when no full text is available. Works with .docx, LaTeX (.tex + .bib), PDF (including scanned PDFs via an OCR model) and Markdown. Use whenever someone wants to check, audit, proofread or verify references, citations, a bibliography or reference list, or to find fake, missing, uncited or wrongly formatted references, even if they only mention one of these checks.
+license: MIT (see LICENSE; the test papers in tests/papers are CC BY 4.0)
 ---
 
 # Literature check
