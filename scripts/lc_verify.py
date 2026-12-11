@@ -36,6 +36,8 @@ SELECT = ("id,doi,title,display_name,publication_year,authorships,primary_locati
           "is_retracted,best_oa_location,open_access")
 
 
+REVIEW_TYPES = {"book-review", "review", "peer-review", "erratum", "retraction", "editorial", "comment", "letter"}
+
 def _oa_headers():
     k = openalex_key()
     return {"Authorization": f"Bearer {k}"} if k else {}
@@ -111,12 +113,25 @@ def score(ref: dict, rec: dict) -> dict:
             "author_overlap": None if overlap is None else round(overlap, 2), "year_diff": yd, "group_author": group}
 
 
+def _same_num(a, b) -> bool:
+    a, b = str(a).strip(), str(b).strip()
+    return a == b or (a.isdigit() and b.isdigit() and int(a) == int(b))
+
+
 def discrepancies(ref: dict, rec: dict, sc: dict) -> list[str]:
     d = []
     if sc["year_diff"]:
         d.append(f"year: reference {ref.get('year')} vs database {rec.get('year')}")
     if sc["first_author"] and not sc["first_author_position"]:
         d.append(f"author order: database first author is {rec['authors'][0] if rec['authors'] else '?'}")
+    if sc["first_author_position"] and sc["author_overlap"] == 1 and rec["authors"]:
+        # all authors present and the first one right: is the order of the others the same?
+        fams = [a["family"] for a in ref.get("authors", []) if not a.get("group") and not a.get("others")]
+        pos = [next((i for i, n in enumerate(rec["authors"]) if _surname_in(f, [n])), -1) for f in fams]
+        if len(fams) > 2 and -1 not in pos and pos != sorted(pos):
+            order = [rec["authors"][i] for i in sorted(pos)]
+            d.append("author order: the database lists the authors as " + ", ".join(order[:8])
+                     + (" …" if len(order) > 8 else ""))
     if sc["author_overlap"] is not None and sc["author_overlap"] < 1 and ref.get("authors"):
         missing = [a["family"] for a in ref["authors"] if not a.get("group") and not a.get("others")
                    and not _surname_in(a["family"], rec["authors"])]
@@ -126,9 +141,9 @@ def discrepancies(ref: dict, rec: dict, sc: dict) -> list[str]:
     if rec["authors"] and listed and not sc["group_author"] and not ref.get("authors_truncated") and not any(a.get("others") for a in ref.get("authors", [])):
         if len(rec["authors"]) != listed and len(rec["authors"]) <= 20:
             d.append(f"author count: reference lists {listed}, database has {len(rec['authors'])}")
-    if ref.get("volume") and rec.get("volume") and str(ref["volume"]).strip() != str(rec["volume"]).strip():
+    if ref.get("volume") and rec.get("volume") and not _same_num(ref["volume"], rec["volume"]):
         d.append(f"volume: reference {ref['volume']} vs database {rec['volume']}")
-    if ref.get("issue") and rec.get("issue") and str(ref["issue"]).strip() != str(rec["issue"]).strip():
+    if ref.get("issue") and rec.get("issue") and not _same_num(ref["issue"], rec["issue"]):
         d.append(f"issue: reference {ref['issue']} vs database {rec['issue']}")
     if ref.get("pages") and rec.get("first_page"):
         rp = unify_dashes(str(ref["pages"])).replace(" ", "")
@@ -337,7 +352,11 @@ def verify_reference(ref: dict, lk: Lookup) -> dict:
     v = classify(ref, rec, sc)
     if out["verdict"] in ("doi_mismatch", "doi_not_registered"):
         # keep the DOI verdict but report whether the described work exists elsewhere
-        if v in ("verified", "verified_with_issues"):
+        if v in ("verified", "verified_with_issues") and (rec.get("type") or "").lower() in REVIEW_TYPES:
+            # a review of the work carries its title (and often its authors): not the work's own DOI
+            out["notes"].append(f"The database has a review of this work ({rec.get('type')}, DOI {rec.get('doi')}), "
+                                "not the work itself: find the work's own DOI, if it has one.")
+        elif v in ("verified", "verified_with_issues"):
             out["notes"].append(f"The described work exists with DOI {rec.get('doi')}: the reference has the wrong DOI.")
             out["correct_doi"] = rec.get("doi")
             if rec.get("doi") and re.sub(r"[^a-z0-9]", "", rec["doi"]) == re.sub(r"[^a-z0-9]", "", doi):

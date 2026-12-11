@@ -2,6 +2,21 @@
 
 Newest first. Each release bumps `VERSION`. Users are told about updates during onboarding (Step 0).
 
+## 1.5.1 (2026-12-12)
+
+Fixes for problems found in the evaluation with and without the skill ([docs/evaluation.md](docs/evaluation.md)):
+- No more volume/issue "corrections" like 5 → "05"; "Journal, 1–21" is read as pages, not volume 1.
+- A review of a book is never taken as the book: no DOI "correction" to the review's DOI.
+- A DOI broken by a space is replaced in full; no period suggested after URLs without "http" or broken by a space.
+- "Ruiz and colleagues (2019)" is recognised as a citation.
+- Author order is compared with the database record. Differences in author order, authors, journal or volume are
+  warnings now, not minor differences.
+- Earlier agent work (judgements, corrections) is reused only for a revision in the same folder or when the user
+  names the earlier run; a copy elsewhere is compared but starts fresh.
+- SKILL.md: agents leave the OpenAlex key file to the scripts and don't read it themselves.
+- [docs/evaluation.md](docs/evaluation.md): agents with and without the skill (Claude Code with Opus 5.5, OpenCode
+  with DeepSeek-V4.1-Flash), scored blind against planted problems.
+
 ## 1.5.0 (2026-12-11)
 
 - Re-runs are compared with the earlier run of the same manuscript: problems fixed, still open and new. The earlier run is found by content (reference list and text), also when the revision has a new file name; uncertain cases are left for the agent to ask (`lc_compare.py --with`). Thresholds tuned on the 25 test papers.

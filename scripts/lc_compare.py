@@ -414,8 +414,18 @@ def auto(out_dir: Path, prev: Path | None, with_path: str | None = None, log=pri
             return note
         old = best["dir"]
         cmp = write_comparison(out_dir, old, "automatic", best["similarity"])
-    st = carry_over(dd, Path(cmp["baseline"]))
-    cmp["carried_over"] = st
+    # The agent's earlier judgements and corrections are reused only for the user's own revision: an earlier run
+    # in this output folder, of a manuscript in the same folder, or one the user named. A copy of the manuscript
+    # elsewhere (a colleague's copy, a test folder) is compared, but starts without earlier agent work.
+    new_src = read_json(dd / "document.json").get("source")
+    same_place = (cmp["how"] == "requested" or Path(cmp["baseline"]).parent == dd / "history"
+                  or (new_src and cmp.get("baseline_source")
+                      and Path(new_src).resolve().parent == Path(cmp["baseline_source"]).resolve().parent))
+    if same_place:
+        cmp["carried_over"] = carry_over(dd, Path(cmp["baseline"]))
+    else:
+        cmp["carried_over"] = None
+        cmp["not_carried_over"] = True
     write_json(dd / "compare.json", cmp)
     log(f"   compared with the run of {cmp['baseline_time']} on {Path(cmp['baseline_source'] or '?').name}: "
         f"{len(cmp['fixed'])} fixed, {len(cmp['open'])} still open, {len(cmp['new'])} new")
@@ -450,6 +460,9 @@ def summary_lines(cmp: dict | None, max_new: int = 8) -> list[str]:
     nc = [c.replace("style:", "style check ") for c in cmp.get("not_compared", [])]
     if nc:
         L.append(f"Not compared (only one of the runs made it): {', '.join(nc)}.")
+    if cmp.get("not_carried_over"):
+        L.append("The earlier run was of a copy in another folder, so the agent's earlier judgements and corrections "
+                 f"were not reused (to reuse them: lc_compare.py OUT_DIR --with \"{cmp['baseline']}\").")
     co = cmp.get("carried_over") or {}
     kept = co.get("judgements", 0) + co.get("suggestions", 0)
     dropped = co.get("judgements_dropped", 0) + co.get("suggestions_dropped", 0)

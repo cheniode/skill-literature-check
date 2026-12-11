@@ -46,16 +46,13 @@
    "id": "P2",
    "kind": "year_mismatch",
    "what": "In-text citation 'Ruiz et al., 2019' changed to 'Ruiz et al., 2020'",
-   "why": "Citation year differs from the reference list: the citation has no entry and the entry is no longer cited.",
+   "why": "Citation year differs from the reference list: the citation has no entry. The entry stays cited by the narrative 'Ruiz and colleagues (2019)'.",
    "expect": {
     "missing": [
      [
       "Ruiz",
       "2020"
      ]
-    ],
-    "uncited": [
-     "Ruiz, S., Chen, X., Rebuschat, P., & Meurers, D. (2019). Mea"
     ]
    }
   },

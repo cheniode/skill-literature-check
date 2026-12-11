@@ -236,7 +236,7 @@ Manuscript: `kim24ssla/manuscript.docx` (apa citations)
 | # | Problem | Change | Expected result |
 |---|---|---|---|
 | P1 | missing reference | Deleted the reference entry 'Chapelle, C. (2021). Argument-based validation in testing and assessment. SAGE Publishing.…' | Cited work without an entry: 2 citation(s) of Chapelle (2021) lose their entry. |
-| P2 | year mismatch | In-text citation 'Ruiz et al., 2019' changed to 'Ruiz et al., 2020' | Citation year differs from the reference list: the citation has no entry and the entry is no longer cited. |
+| P2 | year mismatch | In-text citation 'Ruiz et al., 2019' changed to 'Ruiz et al., 2020' | Citation year differs from the reference list: the citation has no entry. The entry stays cited by the narrative 'Ruiz and colleagues (2019)'. |
 | P3 | uncited reference | Removed 'Révész & Brunfaut, 2021' from the citation group '(Chapelle, 2021; Révész & Brunfaut, 2021; Sudina, 2021)' | The entry is no longer cited anywhere. |
 | P4 | name misspelled | 'Loukina' misspelled as 'Louikna' in the citation '(Loukina et al., 2015; Nagle, 2019; Nagle & Huensch, 2020)' | The misspelled citation has no entry (a spelling suggestion should name the right one), and the entry is no longer cited. |
 | P5 | et al misuse | 'Gagné & Franzen, 2023' changed to 'Gagné et al., 2023' | 'et al.' used for a work with only two authors. |

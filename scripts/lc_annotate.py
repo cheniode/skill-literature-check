@@ -148,7 +148,13 @@ def assess(out_dir: Path) -> dict:
             if vd == "verified":
                 db = "OpenAlex" if any(x.startswith("openalex") for x in v.get("checked_in", [])) else "Crossref"
                 rnotes[rid].append(("ok", f"Found in {db}: authors, title and year match."))
-                rnotes[rid] += [("info", "Minor difference: " + d) for d in v.get("discrepancies", [])]
+                for d in v.get("discrepancies", []):
+                    # wrong order, missing or extra authors, another journal or volume: the entry needs fixing.
+                    # Year and page differences are usually online-first vs print: minor.
+                    serious = re.match(r"author order: the database lists|author\(s\) not in|venue:|volume:", d) \
+                        and not (d.startswith("volume:") and v.get("scores", {}).get("year_diff"))
+                    rnotes[rid].append(("warning", "Differs from the database record – " + d) if serious
+                                       else ("info", "Minor difference: " + d))
                 rnotes[rid] += [("warning", n_) for n_ in v.get("notes", []) if "DOI" in n_ or "RETRACTED" in n_]
             else:
                 lvl = "error" if vd in RED else "warning" if vd in ("uncertain", "verified_with_issues") else "manual"

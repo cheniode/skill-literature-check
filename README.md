@@ -55,6 +55,13 @@ In the annotated Word copy:
 
 All of the checking runs locally. The only data sent out is reference metadata (titles, authors, DOIs) to the public literature databases.
 
+## Does it help?
+
+In a blind test on four manuscripts with planted problems, agents with and without the skill both found every
+citation-list mismatch and fabricated reference they were asked about. With the skill they also found the other
+planted problems (wrong DOIs, titles, authors, page numbers: 19–22 of 22 vs 15–16 without) and more real errors in
+the published papers, with no false alarms. Details: [docs/evaluation.md](docs/evaluation.md).
+
 ## Install
 
 ### In a web chat (Claude.ai, ChatGPT and other web-based agents)

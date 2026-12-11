@@ -125,7 +125,8 @@ def check_entry(ref: dict, fmt: str, verify: dict | None) -> list[dict]:
         out.append(_f(ref, "url_period", "error", "Do not put a period after a DOI or URL."))
     if re.search(r"Retrieved from\s+https?://", s) and ref.get("doi"):
         out.append(_f(ref, "retrieved_from", "warning", "APA 7 drops 'Retrieved from' before DOIs/URLs."))
-    if not re.search(r"https?://\S+$", s) and not s.endswith("."):
+    # a URL without "http", or one broken by a space, still ends the entry: no period after it
+    if not re.search(r"https?://|doi\.org/|\bdoi:|www\.|\b10\.\d{4,9}/", s, re.I) and not s.endswith("."):
         out.append(_f(ref, "end_period", "warning", "Entry should end with a period (unless it ends with a DOI/URL)."))
     if verify and verify.get("suggested_doi"):
         out.append(_f(ref, "missing_doi", "warning", f"No DOI, but the database lists https://doi.org/{verify['suggested_doi']} "

@@ -158,6 +158,27 @@ def _strong(v: dict) -> bool:
 
 # --------------------------------------------------------------------------- database corrections
 
+def _same_number(a, b) -> bool:
+    """'5' and '05' are the same volume; so are '12' and ' 12'."""
+    a, b = str(a).strip(), str(b).strip()
+    return a == b or (a.isdigit() and b.isdigit() and int(a) == int(b))
+
+
+def _spaced_len(raw: str, i: int, doi: str, default: int) -> int:
+    """Length of the text at raw[i:] that spells `doi` with spaces in between (a DOI broken at a line end,
+    '10.1198/00031 3005X41337'), so that the whole broken DOI is replaced, not only its first part."""
+    j, k = i, 0
+    while j < len(raw) and k < len(doi):
+        if raw[j].lower() == doi[k].lower():
+            j += 1
+            k += 1
+        elif raw[j] == " " and k > 0:
+            j += 1
+        else:
+            break
+    return j - i if k == len(doi) and j - i > default else default
+
+
 def database_suggestions(b: Builder, ver: dict, links: dict, cited_by: dict):
     for v in (ver or {}).get("results", []):
         r = b.refs.get(v["id"])
@@ -176,7 +197,7 @@ def database_suggestions(b: Builder, ver: dict, links: dict, cited_by: dict):
             else:
                 i = (r.get("raw") or "").lower().find(r["doi"].lower())
                 if i >= 0:
-                    old = r["raw"][i:i + len(r["doi"])]
+                    old = r["raw"][i:i + _spaced_len(r["raw"], i, new, len(r["doi"]))]
                     if len(new) == len(old):  # DOIs are case-insensitive: keep the entry's capitals
                         new = "".join(c.upper() if o.isupper() else c for o, c in zip(old, new))
                     b.add("reference", r["id"], i, old, new,
@@ -195,7 +216,7 @@ def database_suggestions(b: Builder, ver: dict, links: dict, cited_by: dict):
             old = r.get(rk)
             if not same_version:
                 break
-            if not old or not recv or str(old).strip() == str(recv).strip() or not re.fullmatch(r"[\w\-–]+", str(recv)):
+            if not old or not recv or _same_number(old, recv) or not re.fullmatch(r"[\w\-–]+", str(recv)):
                 continue
             why = f"The database gives {rk} {recv}."
             if bibf is not None:
@@ -206,7 +227,9 @@ def database_suggestions(b: Builder, ver: dict, links: dict, cited_by: dict):
                 continue
             raw = r.get("raw") or ""
             st = _title_end(r)
-            pat = rf"(?<![\w.]){re.escape(str(old))}(?!\w)" if rk == "volume" else rf"(?<=\(){re.escape(str(old))}(?=\))"
+            # a volume is never the first number of a page range ("Journal, 1–21": no volume, pages 1–21)
+            pat = (rf"(?<![\w.]){re.escape(str(old))}(?!\w)(?!\s*[-–—]\s*\d)" if rk == "volume"
+                   else rf"(?<=\(){re.escape(str(old))}(?=\))")
             hits = [m for m in re.finditer(pat, raw[st:])]
             if rk == "issue" and not hits:
                 hits = [m for m in re.finditer(rf"(?<=no\. ){re.escape(str(old))}(?!\w)", raw[st:])]
@@ -306,7 +329,10 @@ def style_suggestions(b: Builder, sty: dict, fmt: str, src_fmt: str | None = Non
             b.add_re("reference", rid, r"Retrieved from\s+(?=https?://)", "", "APA 7 drops 'Retrieved from' before a DOI.", rule_src, count=1)
         if "end_period" in rules and src_fmt != "pdf":
             t = raw.rstrip()
-            if t and not t.endswith("."):
+            # no period after a DOI or URL (APA 7), also when the URL lacks "http" or is broken by a space;
+            # and none after text that follows the URL (e.g. a publisher's note pasted onto the entry)
+            has_link = re.search(r"https?://|doi\.org/|\bdoi:|www\.|\b10\.\d{4,9}/", t, re.I)
+            if t and not t.endswith(".") and not has_link:
                 k = max(0, len(t) - 20)
                 b.add("reference", rid, k, t[k:], t[k:] + ".", "The entry ends with a period.", rule_src)
         if fmt in ("docx", "odt"):

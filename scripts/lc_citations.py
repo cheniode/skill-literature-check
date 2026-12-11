@@ -140,6 +140,10 @@ def _narrative_authors(before: str) -> tuple[str, int] | None:
     """Parse author phrase immediately preceding '(' . Returns (authors_text, start_offset_in_before)."""
     s = before.rstrip()
     s2 = re.sub(r"(['’]s|['’])$", "", s)
+    # "Ruiz and colleagues (2019)", "Smith and her co-workers (2020)": an et al. citation
+    col = re.search(r"\s+(?:and|&)\s+(?:(?:his|her|their)\s+)?(?:colleagues|co-?workers|coauthors|co-authors|associates)$", s2)
+    if col:
+        s2 = s2[:col.start()] + " et al."
     end = len(s2)
     et = re.search(r"\s+et\s+al\.?$", s2)
     core_end = et.start() if et else end
@@ -794,6 +798,9 @@ def parse_reference(raw: str) -> dict:
         r["volume"] = jm.group("vol")
         r["issue"] = jm.group("iss")
         r["pages"] = jm.group("pages")
+        rng = re.match(r"\s*[-–—]\s*(\d+)", after[jm.end("vol"):]) if not jm.group("iss") else None
+        if rng:  # "Journal, 1–21." (online first): pages without a volume, not volume 1
+            r["volume"], r["pages"] = None, f"{jm.group('vol')}-{rng.group(1)}"
     elif r["doi"] is None and re.search(r"(Press|Publishing|Publishers|Verlag|Books|Wiley|Routledge|Springer|Sage|Elsevier|Academic)\b", after):
         r["type"] = "book"
         r["source"] = after.split("https")[0].strip().rstrip(".")
