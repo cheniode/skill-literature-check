@@ -27,6 +27,7 @@ The agent then handles what needs judgement, such as whether a cited page suppor
   - and, where the right text is known, a **suggested correction** you can accept or reject: tracked changes in Word and OpenDocument, `\lcrepl{new}{old}` markup in LaTeX (plus a corrected `.bib` copy), CriticMarkup in Markdown. Corrections come only from a source: the database record (e.g. a wrong or missing DOI), an unambiguous style rule (e.g. an en dash in page ranges), or your own reference list (e.g. a misspelt name in a citation).
 - **For a PDF manuscript**, on request: a Word version of its text with the comments and the corrections as tracked changes.
 - **A brief summary** from the agent.
+- **On a re-run after you revise the manuscript**: what you fixed, what is still open and what is new. The skill recognises the earlier version by its content, also under a new file name; if it isn't sure, the agent asks you.
 - **A detailed report** (Word, OpenDocument, Markdown, LaTeX, HTML or PDF) if you ask for it.
 
 ### Example

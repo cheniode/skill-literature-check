@@ -79,6 +79,8 @@ def render(out_dir: str | Path) -> str:
     L.append("## Summary\n\n| Check | Result |\n|---|---|")
     L += [f"| {a} | {b} |" for a, b in rows]
     L.append("")
+    import lc_compare
+    L += lc_compare.report_section(_load(d, "compare.json"))
 
     # ------------------------------------------------ matching
     L.append("## 1. In-text citations ↔ reference list\n")
@@ -234,6 +236,8 @@ def brief(out_dir: str | Path, max_items: int = 12) -> str:
          f"{len(cit['references'])} reference entries ({cit.get('mode')} citations).",
          f"Citations: {cc['ok']} passed, {cc['error']} problems, {cc['warning']} to check, {cc['manual']} to check by hand.",
          f"Reference entries: {rc['ok']} passed, {rc['error']} problems, {rc['warning']} to check, {rc['manual']} to check by hand."]
+    import lc_compare
+    L += lc_compare.summary_lines(_load(d, "compare.json"))
     items = []  # (rank, text)
     vres = {v["id"]: v for v in (ver or {}).get("results", [])}
     for rid, v in vres.items():

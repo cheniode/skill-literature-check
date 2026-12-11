@@ -25,6 +25,7 @@ import lc_report  # noqa: E402
 import lc_style  # noqa: E402
 import lc_styles  # noqa: E402
 import lc_annotate  # noqa: E402
+import lc_compare  # noqa: E402
 import lc_verify  # noqa: E402
 from lc_common import data_dir, home_dir, read_json, write_json  # noqa: E402
 
@@ -37,6 +38,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("manuscript")
     ap.add_argument("--out-dir")
+    ap.add_argument("--compare-with", metavar="PATH",
+                    help="compare with this earlier run (its output folder, or the earlier manuscript); default: "
+                         "the earlier run of the same document, found by content")
+    ap.add_argument("--no-compare", action="store_true", help="do not compare with an earlier run")
     ap.add_argument("--no-suggestions", action="store_true",
                     help="comments only: no suggested corrections (tracked changes) in the annotated copy")
     ap.add_argument("--docx", action="store_true",
@@ -78,6 +83,7 @@ def main(argv=None):
     except SystemExit as e:
         log(str(e))
         return 2
+    prev = lc_compare.archive(out)  # the previous run in this folder -> .data/history/<time>/
     write_json(dd / "document.json", doc)
     for w in doc["warnings"]:
         log("   warning:", w)
@@ -132,6 +138,12 @@ def main(argv=None):
     write_json(dd / "pages.json", pg)
     log(f"   {pg['counts']}")
 
+    if not a.no_compare:
+        try:
+            lc_compare.auto(out, prev, a.compare_with, log=log)
+        except Exception as e:  # noqa: BLE001  (never fail the run because of the comparison)
+            log(f"   comparison with the earlier run failed: {e}")
+
     ann = None
     if not a.no_annotate:
         try:
@@ -141,6 +153,10 @@ def main(argv=None):
                 ann = ann2 or ann
         except Exception as e:  # noqa: BLE001  (never fail the run because of the copy)
             log(f"   annotated copy failed: {e}")
+    try:
+        lc_compare.register(out)
+    except Exception as e:  # noqa: BLE001
+        log(f"   could not register the run for later comparison: {e}")
     summary = lc_report.brief(out)
     (dd / "summary.txt").write_text(summary)
     written = []

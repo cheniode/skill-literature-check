@@ -55,9 +55,10 @@ def run_pipeline(case_id: str, which: str) -> list:
     out = []
     with tempfile.TemporaryDirectory(prefix="litcheck-smoke-") as tmp:
         od = Path(tmp) / "out"
-        cmd = [sys.executable, str(SCRIPTS / "lc_run.py"), str(src), "--out-dir", str(od), "--skip-verify", "--no-ocr"]
+        cmd = [sys.executable, str(SCRIPTS / "lc_run.py"), str(src), "--out-dir", str(od), "--skip-verify", "--no-ocr", "--no-compare"]
         try:
-            p = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=300,
+                               env={**os.environ, "LITCHECK_NO_REGISTER": "1"})
         except Exception as e:  # noqa: BLE001
             return [("run", "error", f"lc_run.py could not run: {e}")]
         if p.returncode != 0:

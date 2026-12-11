@@ -94,6 +94,13 @@ Sources, written into each note: the matched **database record** (a wrong DOI, a
 
 **Output.** The run writes the annotated copy and `.data/summary.txt`, a short plain-text summary (also printed at the end of the run). No full report is written by default. On request, `python3 SKILL_DIR/scripts/lc_report.py <out-dir> --format auto` writes it in the manuscript's format (Word → Word, .odt → .odt, LaTeX → LaTeX, PDF → Word), or as `md docx odt tex html pdf`. PDF and .odt export need LaTeX or LibreOffice (.odt: LibreOffice; without it, Word). The JSON files in `.data/` (`citations.json`, `match.json`, `verify.json`, `style.json`, `pages.json`) hold every detail. The run is quick. Database responses are cached, so re-runs are free.
 
+**Re-runs and earlier runs.** When the user revises the manuscript and asks for another check, run `lc_run.py` again as usual. The run finds the earlier run of the same document **by its content**, not by its file name: it compares the reference list and the body text with the previous run in the same output folder and with the earlier runs on this machine (a local registry, `LITCHECK_HOME/runs.json`; nothing is sent out). A revision saved under a new name (`paper_v2.docx`) is found too. The previous run's results are moved to `.data/history/<time>/` (the last 5 are kept). The summary then says what happened, in one of these lines:
+- **"Compared with the run of … : N problems fixed, M still open, K new."** Lists the new problems. Items are matched by content (reference entries by first author and title, citations by their sentence), so renumbering doesn't matter. Your page judgements and your suggested corrections from the earlier run are carried over **only for items that are unchanged**; the rest are dropped and need a fresh look.
+- **"This may be a revision of X, checked on …"**: similar, but not similar enough to be sure (e.g. another paper by the same authors that shares many references). **Ask the user** whether it is a revision of X. If yes, run `python3 SKILL_DIR/scripts/lc_compare.py <out-dir> --with "<the path in that line>"`; it compares, carries over your earlier work and updates the annotated copy and the summary.
+- **"The previous run in this folder was on a different document"**: a different paper with the same file name. Nothing is compared or carried over.
+
+The user's word overrides the automatic choice: `lc_run.py … --compare-with <earlier output folder or earlier manuscript>`, or `--no-compare`. `lc_compare.py <out-dir> --list` shows the earlier runs and how similar they are.
+
 The individual steps can also be run on their own. Each script has `--help`:
 - `lc_convert.py`: format to JSON
 - `lc_citations.py`: extract citations and parse references
@@ -105,6 +112,7 @@ The individual steps can also be run on their own. Each script has `--help`:
 - `lc_export.py`: convert `report.md` to another format
 - `lc_annotate.py`: write the annotated copy of the manuscript from the results in an output folder (`--docx`: Word version of a PDF; `--no-suggestions`)
 - `lc_suggest.py`: build the suggested corrections (`.data/suggestions.json`); run by `lc_annotate.py`
+- `lc_compare.py`: compare with an earlier run (`--with PATH`, `--list`); run by `lc_run.py`
 - `lc_ocr.py`
 
 ## Step 3: Review what the scripts cannot decide
@@ -143,6 +151,7 @@ Read `summary.txt`, and look up details in the JSON files as needed. Then do the
 
 Give a **brief summary in your own words**, about 5–10 lines, based on `summary.txt` and your review in Step 3:
 - one line with the totals: citations and entries checked, how many passed
+- for a re-run: what changed since the earlier run (fixed, still open, new), from the summary's "Compared with" line; name the new problems
 - the most serious problems, most important first:
   - references that may be fabricated or wrong (with what is most likely wrong)
   - citations without an entry, and entries never cited
@@ -162,6 +171,7 @@ Do not paste long tables or list every finding. The annotated copy holds the det
 
 ## Notes
 
+- **Earlier runs**: kept on this machine only: `.data/history/` in the output folder and a registry of hashed fingerprints (`runs.json` in the skill's home folder), used to find the earlier run of a revised manuscript.
 - **Data sent out**: the text of reference entries, plus titles and DOIs, goes to OpenAlex, Crossref and doi.org. The body of the manuscript is never sent. If `--download-oa` is used, PDFs are fetched from open-access hosts.
 - **Costs (OpenAlex, Dec 2026)**: DOI lookups are free. A title search costs $0.001. One search is needed for each reference without a working DOI, so a 60-reference paper costs at most about $0.06. The budget resets at midnight UTC.
 - **OCR**: pages without a text layer are read by RapidOCR. It runs PaddleOCR PP-OCR models (about 15 MB) with ONNX Runtime on the CPU, so no GPU is needed. Pages read by OCR are listed in the report, because OCR text can contain errors.

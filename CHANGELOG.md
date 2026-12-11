@@ -2,6 +2,12 @@
 
 Newest first. Each release bumps `VERSION`. Users are told about updates during onboarding (Step 0).
 
+## 1.5.0 (2026-12-11)
+
+- Re-runs are compared with the earlier run of the same manuscript: problems fixed, still open and new. The earlier run is found by content (reference list and text), also when the revision has a new file name; uncertain cases are left for the agent to ask (`lc_compare.py --with`). Thresholds tuned on the 25 test papers.
+- Earlier results are kept in `.data/history/` (last 5) instead of being overwritten.
+- The agent's page judgements and suggested corrections are carried over only for unchanged items; before, they stayed in the folder and could land on the wrong, renumbered citation.
+
 ## 1.4.0 (2026-12-11)
 
 - OpenDocument text (`.odt`) input. With LibreOffice installed, the annotated copy is `.odt` with comments and tracked changes, and the report can be `.odt` too. Without LibreOffice, the `.odt` is read directly and checked in full; the annotated copy is then Word.
