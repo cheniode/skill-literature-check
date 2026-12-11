@@ -12,7 +12,11 @@ Formats (the copy keeps the input's format; the original file is never changed):
   .md    <mark> + footnotes for problems, <!-- --> notes for passed items
   .pdf   highlight annotations with pop-up notes (needs pypdf)
 
-Usage: python3 lc_annotate.py OUT_DIR      (OUT_DIR from lc_run.py, results in OUT_DIR/.data; writes OUT_DIR/<name>.litcheck.<ext>)
+Suggested corrections (lc_suggest.py: from database records, unambiguous style rules and the reference list) are
+added as tracked changes: Word revisions, \\lcrepl{new}{old} in LaTeX and field changes in the .bib copy,
+CriticMarkup in Markdown. A PDF cannot hold them: --docx writes a Word version of the PDF's text instead.
+
+Usage: python3 lc_annotate.py OUT_DIR [--docx] [--no-suggestions]      (OUT_DIR from lc_run.py, results in OUT_DIR/.data; writes OUT_DIR/<name>.litcheck.<ext>)
 """
 from __future__ import annotations
 
@@ -31,6 +35,7 @@ from xml.etree import ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lc_common import data_dir, read_json  # noqa: E402
+import lc_suggest  # noqa: E402
 
 AUTHOR = "Literature check"
 LEVELS = ["ok", "manual", "warning", "error"]  # increasing severity
@@ -161,12 +166,18 @@ def assess(out_dir: Path) -> dict:
         if cid in cnotes:
             cnotes[cid].append(("error" if f["severity"] == "error" else "warning", f"{sname}: " + f["message"]))
 
+    sugg = read_json(out_dir / "suggestions.json") if (out_dir / "suggestions.json").exists() else {"suggestions": []}
+    for sg in sugg.get("suggestions", []):
+        tgt = cnotes if sg["target"] == "citation" else rnotes
+        if sg["target_id"] in tgt:
+            tgt[sg["target_id"]].append(("info", lc_suggest.describe(sg)))
+
     def pack(lines):
         lvl = _worst([l for l, _ in lines if l in LEVELS])
         return {"level": lvl, "lines": [(l, t) for l, t in lines if t]}
     return {"citations": {k: pack(v) for k, v in cnotes.items()},
             "references": {k: pack(v) for k, v in rnotes.items()},
-            "cit": cit, "match": mt}
+            "cit": cit, "match": mt, "suggestions": lc_suggest.by_item(sugg)}
 
 
 def note_text(a: dict, plain: bool = False) -> list[str]:
@@ -221,9 +232,11 @@ def group_citations(an: dict) -> list[tuple[str, dict]]:
     out = []
     for gi, (k, cs) in enumerate(groups):
         if len(cs) == 1:
+            an.setdefault("groups", {})[cs[0]["id"]] = [cs[0]["id"]]
             out.append((cs[0]["id"], cs[0]))
             continue
         gid = f"G{gi}"
+        an.setdefault("groups", {})[gid] = [c["id"] for c in cs]
         parts = [an["citations"][c["id"]] for c in cs]
         lines = []
         for c, a in zip(cs, parts):
@@ -414,6 +427,147 @@ def _comment_el(cid: int, lines: list[str], date: str):
     return c
 
 
+# ---- suggested corrections (tracked changes)
+def place_suggestions(text: str, s: int, e: int, kind: str, iid: str, an: dict) -> list[tuple[int, dict]]:
+    """Absolute positions in `text` of the suggestions for the item at span [s, e)."""
+    if s < 0:
+        return []
+    out = []
+    members = an.get("groups", {}).get(iid, [iid]) if kind == "cite" else [iid]
+    target = "citation" if kind == "cite" else "reference"
+    objs = {c["id"]: c for c in an["cit"]["citations"]} if kind == "cite" else {r["id"]: r for r in an["cit"]["references"]}
+    for mid in members:
+        for sg in an.get("suggestions", {}).get((target, mid), []):
+            if sg.get("bib") or sg.get("at") is None:
+                continue
+            it = lc_suggest.item_text(target, objs.get(mid, {}))
+            pos = -1
+            base = text.find(it, max(0, s - 2), e + 2) if it else -1
+            if base >= 0 and text[base + sg["at"]: base + sg["at"] + len(sg["find"])] == sg["find"]:
+                pos = base + sg["at"]
+            elif sg["find"] and text.count(sg["find"], s, e) == 1:
+                pos = text.find(sg["find"], s, e)
+            if pos >= 0:
+                out.append((pos, sg))
+    return out
+
+
+def drop_overlaps(placed: list) -> list:
+    """Keep one suggestion per stretch of text (the same citation can be placed twice, e.g. via a group)."""
+    kept = []
+    for pos, sg in sorted(placed, key=lambda x: x[0]):
+        end = pos + max(len(sg["find"]), 1)
+        if any(pos < e and p < end for p, e, _ in kept):
+            continue
+        kept.append((pos, end, sg))
+    return [(p, sg) for p, _, sg in kept]
+
+
+_REV = {"n": 90000}
+
+
+def _rev_attrs(date):
+    _REV["n"] += 1
+    return {W + "id": str(_REV["n"]), W + "author": AUTHOR, W + "date": date}
+
+
+def _cut(p, at):
+    parents = {ch: par for par in p.iter() for ch in par}
+    for run, s, e in _para_runs(p):
+        if s < at < e:
+            _split_run(run, parents[run], at - s)
+            return
+
+
+RPR_BEFORE_I = {"rStyle", "rFonts", "b", "bCs"}
+
+
+def _set_italic(rpr, on: bool):
+    for old in rpr.findall(W + "i") + rpr.findall(W + "iCs"):
+        rpr.remove(old)
+    if on:
+        idx = 0
+        for k, ch in enumerate(list(rpr)):
+            if ch.tag.split("}")[-1] in RPR_BEFORE_I:
+                idx = k + 1
+        rpr.insert(idx, ET.Element(W + "i"))
+
+
+def docx_track_edit(p, a: int, b: int, new: str, date: str, fmt: dict | None = None) -> bool:
+    """Tracked change on characters [a, b) of paragraph p: deletion + insertion, or a formatting change."""
+    _cut(p, a)
+    _cut(p, b)
+    parents = {ch: par for par in p.iter() for ch in par}
+    runs = [(r, s, e) for r, s, e in _para_runs(p) if e > s]
+    inside = [r for r, s, e in runs if s >= a and e <= b]
+    if fmt is not None:
+        for r in inside:
+            rpr = r.find(W + "rPr")
+            if rpr is None:
+                rpr = ET.Element(W + "rPr")
+                r.insert(0, rpr)
+            old = copy.deepcopy(rpr)
+            for ch in old.findall(W + "rPrChange"):
+                old.remove(ch)
+            for ch in rpr.findall(W + "rPrChange"):
+                rpr.remove(ch)
+            _set_italic(rpr, bool(fmt.get("italic")))
+            chg = ET.SubElement(rpr, W + "rPrChange", _rev_attrs(date))
+            old.tag = W + "rPr"
+            chg.append(old)
+        return bool(inside)
+    before = [r for r, s, e in runs if e == a]
+    after = [r for r, s, e in runs if s == b]
+    tmpl = inside[0] if inside else (before[-1] if before else (after[0] if after else None))
+    if tmpl is None and a != b:
+        return False
+    last_del = None
+    for r in inside:
+        par = parents[r]
+        d = ET.Element(W + "del", _rev_attrs(date))
+        i = list(par).index(r)
+        par.remove(r)
+        d.append(r)
+        par.insert(i, d)
+        parents[d] = par
+        for t in r.findall(W + "t"):
+            t.tag = W + "delText"
+        last_del = d
+    if new:
+        ins = ET.Element(W + "ins", _rev_attrs(date))
+        nr = ET.SubElement(ins, W + "r")
+        rpr = tmpl.find(W + "rPr") if tmpl is not None else None
+        if rpr is not None:
+            rc = copy.deepcopy(rpr)
+            for ch in rc.findall(W + "rPrChange"):
+                rc.remove(ch)
+            nr.append(rc)
+        t = ET.SubElement(nr, W + "t", {"{http://www.w3.org/XML/1998/namespace}space": "preserve"})
+        t.text = new
+        if last_del is not None:
+            par = parents[last_del]
+            par.insert(list(par).index(last_del) + 1, ins)
+        elif before:
+            par = parents[before[-1]]
+            par.insert(list(par).index(before[-1]) + 1, ins)
+        elif after:
+            par = parents[after[0]]
+            par.insert(list(par).index(after[0]), ins)
+        else:
+            p.append(ins)
+    return True
+
+
+def apply_docx_suggestions(p, placed: list, date: str, stats: dict):
+    for pos, sg in sorted(placed, key=lambda x: -x[0]):
+        if sg.get("format"):
+            ok = docx_track_edit(p, pos, pos + len(sg["find"]), "", date, fmt=sg["format"])
+        else:
+            off, old, new = lc_suggest.minimal(sg["find"], sg["replace"])
+            ok = docx_track_edit(p, pos + off, pos + off + len(old), new, date)
+        stats["suggestions"] += 1 if ok else 0
+
+
 def annotate_docx(src: Path, dst: Path, an: dict) -> dict:
     with zipfile.ZipFile(src) as z:
         files = {n: z.read(n) for n in z.namelist()}
@@ -435,7 +589,7 @@ def annotate_docx(src: Path, dst: Path, an: dict) -> dict:
         croot = ET.Element(W + "comments")
         next_id = 0
     date = _dt.datetime.now().replace(microsecond=0).isoformat() + "Z"
-    stats = {"anchored": 0, "unanchored": 0}
+    stats = {"anchored": 0, "unanchored": 0, "suggestions": 0}
 
     for loc, items in occ.items():
         m = re.fullmatch(r"para (\d+)", loc)
@@ -448,6 +602,7 @@ def annotate_docx(src: Path, dst: Path, an: dict) -> dict:
             for a, n in _run_atoms(run):
                 text += (a.text or "") if a.tag == W + "t" else (" " if a.tag != W + "tab" else "\t")
         spans = _spans(text, items)
+        placed = drop_overlaps([x for s, e, kind, iid in spans for x in place_suggestions(text, s, e, kind, iid, an)])
         # wrap from the end so earlier offsets stay valid
         for s, e, kind, iid in sorted(spans, key=lambda x: -x[0]):
             a = an["citations" if kind == "cite" else "references"][iid]
@@ -459,6 +614,9 @@ def annotate_docx(src: Path, dst: Path, an: dict) -> dict:
             _wrap(p, parents, s, e, next_id, a["level"])
             croot.append(_comment_el(next_id, note_text(a), date))
             next_id += 1
+        if placed:
+            apply_docx_suggestions(p, placed, date, stats)
+            parents.update({ch: par for par in p.iter() for ch in par})
     # summary comment on the first paragraph with text
     first = next((p for p in paras if "".join(t.text or "" for t in p.iter(W + "t")).strip()), None)
     if first is not None:
@@ -500,6 +658,13 @@ TEX_PREAMBLE = r"""
 \definecolor{lcerror}{RGB}{200,0,0}\definecolor{lcwarning}{RGB}{190,110,0}\definecolor{lcmanual}{RGB}{0,90,200}
 \providecommand{\lcmark}[3]{{\color{lc#1}#3}\textsuperscript{\color{lc#1}[LC#2]}}
 \providecommand{\lcref}[2]{\textsuperscript{\color{lc#1}[LC#2]}~}
+%% suggested corrections: \lcrepl{new}{old}, \lcins{new}, \lcdel{old}. To accept one, keep only the new text;
+%% to reject it, keep only the old text.
+\makeatletter\@ifpackageloaded{ulem}{}{\usepackage[normalem]{ulem}}\makeatother
+\definecolor{lcins}{RGB}{0,120,0}\definecolor{lcdel}{RGB}{200,0,0}
+\providecommand{\lcins}[1]{{\color{lcins}\uline{\mbox{#1}}}}
+\providecommand{\lcdel}[1]{{\color{lcdel}\sout{\mbox{#1}}}}
+\providecommand{\lcrepl}[2]{\lcdel{#2}\lcins{#1}}
 %% ---- end of literature-check block
 """
 
@@ -547,6 +712,81 @@ def _tex_files(main: Path, seen=None) -> list[Path]:
     return seen
 
 
+def tex_change(old: str, new: str, escape_new: bool = True) -> str:
+    nw = tex_escape(new) if escape_new else new
+    return f"\\lcrepl{{{nw}}}{{{old}}}" if old and new else (f"\\lcins{{{nw}}}" if new else f"\\lcdel{{{old}}}")
+
+
+def _bib_entry_span(txt: str, key: str):
+    m = re.search(r"@\w+\s*([{(])\s*" + re.escape(key) + r"\s*,", txt)
+    if not m:
+        return None
+    depth, i = 0, m.start(1)
+    while i < len(txt):
+        ch = txt[i]
+        if ch in "{(":
+            depth += 1
+        elif ch in "})":
+            depth -= 1
+            if depth == 0:
+                return m.start(), i + 1, m.end()
+        i += 1
+    return None
+
+
+def _bib_field_span(entry: str, field: str):
+    """(start, end) of the value of `field` (without delimiters) inside an entry's text."""
+    m = re.search(r"(?:^|[,\s])" + re.escape(field) + r"\s*=\s*", entry, re.I)
+    if not m:
+        return None
+    i = m.end()
+    if i < len(entry) and entry[i] == "{":
+        depth, j = 0, i
+        while j < len(entry):
+            if entry[j] == "{":
+                depth += 1
+            elif entry[j] == "}":
+                depth -= 1
+                if depth == 0:
+                    return i + 1, j
+            j += 1
+        return None
+    if i < len(entry) and entry[i] == '"':
+        j = entry.find('"', i + 1)
+        return (i + 1, j) if j > 0 else None
+    mm = re.match(r"[\w.\-]+", entry[i:])
+    return (i, i + mm.end()) if mm else None
+
+
+def bib_apply(txt: str, key: str, changes: list[dict]) -> tuple[str, int]:
+    """Apply suggested field changes to one entry of a .bib text; the old values go into % LITCHECK comments."""
+    sp = _bib_entry_span(txt, key)
+    if not sp:
+        return txt, 0
+    s0, s1, head_end = sp
+    entry = txt[s0:s1]
+    notes, n = [], 0
+    for sg in changes:
+        bb = sg["bib"]
+        fs = _bib_field_span(entry, bb["field"])
+        if fs:
+            old = entry[fs[0]:fs[1]]
+            entry = entry[:fs[0]] + bb["new"] + entry[fs[1]:]
+            notes.append(f"% LITCHECK suggested change: {bb['field']} was {{{old}}}, now {{{bb['new']}}}. "
+                         f"{sg['reason']} (Source: {sg['source']}.)")
+        elif bb.get("old") in (None, ""):
+            k = head_end - s0
+            entry = entry[:k] + f"\n  {bb['field']} = {{{bb['new']}}}," + entry[k:]
+            notes.append(f"% LITCHECK suggested change: added {bb['field']} = {{{bb['new']}}}. "
+                         f"{sg['reason']} (Source: {sg['source']}.)")
+        else:
+            continue
+        n += 1
+    if not n:
+        return txt, 0
+    return txt[:s0] + "\n".join(notes) + "\n" + entry + txt[s1:], n
+
+
 def annotate_tex(src: Path, dst_dir: Path, an: dict, doc: dict) -> dict:
     cit = an["cit"]
     occ: list = []
@@ -566,7 +806,7 @@ def annotate_tex(src: Path, dst_dir: Path, an: dict, doc: dict) -> dict:
     edits: dict[Path, list] = {}
     notes: list[tuple[int, str, list[str]]] = []
     n = 0
-    stats = {"anchored": 0, "unanchored": 0}
+    stats = {"anchored": 0, "unanchored": 0, "suggestions": 0}
     j = 0
     for path, s, e, raw in occ:
         while j < len(cmd_cits) and re.sub(r"\s+", "", cmd_cits[j][0]) != re.sub(r"\s+", "", raw):
@@ -588,8 +828,17 @@ def annotate_tex(src: Path, dst_dir: Path, an: dict, doc: dict) -> dict:
             lines += ["  " + x for x in sub[1:]]
         stats["anchored"] += len(ids)
         ed = edits.setdefault(path, [])
+        shown = raw
+        for i in ids:
+            for sg in an.get("suggestions", {}).get(("citation", i), []):
+                c_ = next((c for c in cites if c["id"] == i), {})
+                if c_.get("key") and sg["find"] == c_["key"]:
+                    new_raw = re.sub(r"([{,]\s*)" + re.escape(c_["key"]) + r"(\s*[,}])", lambda m_: m_.group(1) + sg["replace"] + m_.group(2), raw, count=1)
+                    if new_raw != raw:
+                        shown = f"\\lcrepl{{{new_raw}}}{{{raw}}}"
+                        stats["suggestions"] += 1
         if lvl != "ok":
-            ed.append((s, e, f"\\lcmark{{{lvl}}}{{{n}}}{{{raw}}}"))
+            ed.append((s, e, f"\\lcmark{{{lvl}}}{{{n}}}{{{shown}}}"))
             notes.append((n, lvl, lines))
         ed.append(("eol", e, "\n".join(f"% LITCHECK LC{n}: {x}" if k == 0 else f"% LITCHECK      {x}"
                                          for k, x in enumerate(lines))))
@@ -612,6 +861,20 @@ def annotate_tex(src: Path, dst_dir: Path, an: dict, doc: dict) -> dict:
             if a["level"] != "ok":
                 ed.append((m.end(), m.end(), f"\\lcref{{{a['level']}}}{{{n}}}"))
                 notes.append((n, a["level"], [f"Reference {r['key']}: {lines[0].split(': ', 1)[1]}"] + lines[1:]))
+            nxt = re.search(r"\\bibitem\b|\\end\{thebibliography\}", txt[m.end():])
+            seg_e = m.end() + (nxt.start() if nxt else len(txt) - m.end())
+            seg = txt[m.end():seg_e]
+            taken = []
+            for sg in an.get("suggestions", {}).get(("reference", r["id"]), []):
+                if sg.get("format") or sg.get("bib") or not sg["find"] or seg.count(sg["find"]) != 1:
+                    continue
+                off, old, new = lc_suggest.minimal(sg["find"], sg["replace"])
+                a0 = m.end() + seg.find(sg["find"]) + off
+                if any(a0 < y and x < a0 + max(len(old), 1) for x, y in taken):
+                    continue
+                taken.append((a0, a0 + max(len(old), 1)))
+                ed.append((a0, a0 + len(old), tex_change(old, new)))
+                stats["suggestions"] += 1
     out_files = {}
     for bp in bib_paths:
         if not bp.exists():
@@ -632,6 +895,11 @@ def annotate_tex(src: Path, dst_dir: Path, an: dict, doc: dict) -> dict:
                 notes.append((n, a["level"], [f"Reference {r['key']} ({bp.name}): {lines[0].split(': ', 1)[1]}"] + lines[1:]))
         for pos, s_ in sorted(ins, reverse=True):
             txt = txt[:pos] + s_ + txt[pos:]
+        for r in refs:
+            ch = [sg for sg in an.get("suggestions", {}).get(("reference", r["id"]), []) if sg.get("bib")]
+            if ch and r.get("key"):
+                txt, k = bib_apply(txt, r["key"], ch)
+                stats["suggestions"] += k
         dstb = dst_dir / (bp.stem + ".litcheck.bib")
         dstb.write_text(txt, encoding="utf-8")
         out_files[str(bp)] = str(dstb)
@@ -692,7 +960,7 @@ def annotate_md(src: Path, dst: Path, an: dict) -> dict:
     occ = _occurrences(an)
     ops, notes = [], []
     n = 0
-    stats = {"anchored": 0, "unanchored": 0}
+    stats = {"anchored": 0, "unanchored": 0, "suggestions": 0}
     for loc, items in occ.items():
         m = re.fullmatch(r"para (\d+)", loc)
         if not m or int(m.group(1)) - 1 >= len(blocks):
@@ -700,7 +968,16 @@ def annotate_md(src: Path, dst: Path, an: dict) -> dict:
             continue
         b0, b1 = blocks[int(m.group(1)) - 1]
         btxt = text[b0:b1]
-        for s, e, kind, iid in _spans(btxt, items):
+        spans = _spans(btxt, items)
+        for pos, sg in drop_overlaps([x for s, e, kind, iid in spans for x in place_suggestions(btxt, s, e, kind, iid, an)]):
+            if sg.get("format"):
+                continue  # italics: described in the note only
+            off, old, new = lc_suggest.minimal(sg["find"], sg["replace"])
+            a_ = b0 + pos + off
+            mark = (f"{{~~{old}~>{new}~~}}" if old and new else f"{{++{new}++}}" if new else f"{{--{old}--}}")
+            ops.append((a_, a_ + len(old), mark, 1))
+            stats["suggestions"] += 1
+        for s, e, kind, iid in spans:
             a = an["citations" if kind == "cite" else "references"][iid]
             lines = note_text(a)
             if s < 0:
@@ -709,13 +986,14 @@ def annotate_md(src: Path, dst: Path, an: dict) -> dict:
             else:
                 stats["anchored"] += 1
             if a["level"] == "ok":
-                ops.append((b0 + e, b0 + e, f"<!-- {' '.join(lines)} -->"))
+                ops.append((b0 + e, b0 + e, f"<!-- {' '.join(lines)} -->", 2))
             else:
                 n += 1
-                ops.append((b0 + s, b0 + s, "<mark>"))
-                ops.append((b0 + e, b0 + e, f"</mark>[^lc{n}]"))
+                ops.append((b0 + s, b0 + s, "<mark>", 0))
+                ops.append((b0 + e, b0 + e, f"</mark>[^lc{n}]", 2))
                 notes.append(f"[^lc{n}]: {lines[0]} " + " ".join(lines[1:]))
-    for s, e, rep in sorted(ops, key=lambda o: o[0], reverse=True):
+    # applied from the end; at one position: closing marks, then edits, then opening marks (so edits sit inside)
+    for s, e, rep, _ in sorted(ops, key=lambda o: (o[0], o[3]), reverse=True):
         text = text[:s] + rep + text[e:]
     text = f"<!-- {' '.join(summary_text(an))} -->\n\n" + text.rstrip() + "\n\n" + "\n\n".join(notes) + "\n"
     dst.write_text(text, encoding="utf-8")
@@ -864,12 +1142,101 @@ def annotate_pdf(src: Path, dst: Path, an: dict) -> dict:
     return stats
 
 
+# =========================================================================== PDF -> Word with tracked changes
+_DOCX_CT = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/>'
+            '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+            '</Types>')
+_DOCX_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+              '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+              '</Relationships>')
+_DOC_RELS = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>')
+
+
+def _xml_esc(s: str) -> str:
+    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))
+
+
+def write_plain_docx(paras: list[tuple[str, str]], dst: Path):
+    """Minimal Word file: one paragraph per (kind, text); kind 'h' = bold heading, 'i' = italic note, 'p' = text."""
+    body = []
+    for kind, text in paras:
+        text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", text)
+        rpr = "<w:rPr><w:b/><w:sz w:val=\"28\"/></w:rPr>" if kind == "h" else ("<w:rPr><w:i/></w:rPr>" if kind == "i" else "")
+        ppr = '<w:pPr><w:spacing w:after="160"/>' + ('<w:ind w:left="720" w:hanging="720"/>' if kind == "r" else "") + "</w:pPr>"
+        body.append(f'<w:p>{ppr}<w:r>{rpr}<w:t xml:space="preserve">{_xml_esc(text)}</w:t></w:r></w:p>')
+    xml = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+           f'<w:document xmlns:w="{W_NS}"><w:body>{"".join(body)}<w:sectPr/></w:body></w:document>')
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", _DOCX_CT)
+        z.writestr("_rels/.rels", _DOCX_RELS)
+        z.writestr("word/_rels/document.xml.rels", _DOC_RELS)
+        z.writestr("word/document.xml", xml)
+
+
+def annotate_pdf_as_docx(src: Path, dst: Path, an: dict, doc: dict, work: Path) -> dict:
+    """Word version of a PDF manuscript: its extracted text, one paragraph per text block, then the reference list;
+    comments and suggested corrections (tracked changes) as for a Word manuscript. Layout, figures and tables are lost."""
+    body = doc.get("body") or []
+    refs_doc = doc.get("references") or []
+    paras = [("i", f"Text of {src.name}, extracted by the literature check so that suggested corrections can be shown "
+                   "as tracked changes. Layout, figures and tables are not kept: make the accepted changes in your "
+                   "source document.")]
+    paras += [("p", b_["text"]) for b_ in body]
+    head = len(paras)
+    paras.append(("h", "References"))
+    paras += [("r", r["raw"]) for r in refs_doc]
+    an = copy.deepcopy(an)
+    # map PDF locations ('pdf p. 3') to the new paragraphs ('para N'), keeping the order of the citations
+    ptr = 0
+    for c in an["cit"]["citations"]:
+        raw = c.get("raw") or ""
+        page = c.get("loc")
+        found = None
+        for i in list(range(ptr, len(body))) + list(range(0, ptr)):
+            if body[i].get("loc") == page and raw and raw in body[i]["text"]:
+                found = i
+                break
+        if found is None:
+            found = next((i for i, b_ in enumerate(body) if raw and raw in b_["text"]), None)
+        if found is not None:
+            ptr = found
+            c["loc"] = f"para {found + 2}"
+        else:
+            c["loc"] = "unplaced"
+    used = set()
+    for r in an["cit"]["references"]:
+        k = next((i for i, x in enumerate(refs_doc) if i not in used and x["raw"] == r.get("raw")), None)
+        if k is None:
+            k = next((i for i, x in enumerate(refs_doc) if i not in used and (r.get("raw") or "")[:40] in x["raw"]), None)
+        if k is not None:
+            used.add(k)
+            r["loc"] = f"para {head + 2 + k}"
+        else:
+            r["loc"] = "unplaced"
+    base = work / f"{src.stem}.text.docx"
+    write_plain_docx(paras, base)
+    return annotate_docx(base, dst, an)
+
+
 # =========================================================================== entry point
-def annotate(out_dir: Path, log=print) -> Path | None:
+def annotate(out_dir: Path, log=print, suggest: bool = True, as_docx: bool = False) -> Path | None:
+    """Write the annotated copy. suggest: also suggested corrections as tracked changes.
+    as_docx: for PDF input, write a Word version (text of the PDF) with comments and tracked changes."""
     out_dir = Path(out_dir)
-    doc = read_json(data_dir(out_dir) / "document.json")
+    dd = data_dir(out_dir)
+    doc = read_json(dd / "document.json")
     src = Path(doc["source"])
     fmt = doc["format"]
+    if suggest:
+        lc_suggest.build(out_dir, fmt="docx" if (fmt == "pdf" and as_docx) else fmt)
+    elif (dd / "suggestions.json").exists():
+        (dd / "suggestions.json").unlink()
     an = assess(out_dir)
     name = src.name.split(".")[0] if src.suffix else src.name
     if fmt == "docx":
@@ -881,6 +1248,9 @@ def annotate(out_dir: Path, log=print) -> Path | None:
     elif fmt in ("md", "txt"):
         dst = out_dir / f"{name}.litcheck{src.suffix or '.md'}"
         st = annotate_md(src, dst, an)
+    elif fmt == "pdf" and as_docx:
+        dst = out_dir / f"{name}.litcheck.docx"
+        st = annotate_pdf_as_docx(src, dst, an, doc, dd)
     elif fmt == "pdf":
         dst = out_dir / f"{name}.litcheck.pdf"
         try:
@@ -892,16 +1262,21 @@ def annotate(out_dir: Path, log=print) -> Path | None:
         log(f"   annotated copy not available for format {fmt}")
         return None
     total = st["anchored"] + st["unanchored"]
+    n_sug = sum(len(v) for v in an.get("suggestions", {}).values())
     log(f"   annotated copy: {dst.name} ({st['anchored']} of {total} citations/entries marked"
-        + (f"; {st['unanchored']} could not be located – see the report" if st["unanchored"] else "") + ")")
+        + (f"; {st['unanchored']} could not be located – see the report" if st["unanchored"] else "")
+        + (f"; {st.get('suggestions', 0)} of {n_sug} suggested corrections as tracked changes" if n_sug else "") + ")")
     return dst
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out_dir")
+    ap.add_argument("--no-suggestions", action="store_true", help="comments only, no suggested corrections")
+    ap.add_argument("--docx", action="store_true",
+                    help="PDF input: write a Word version of the text with comments and tracked changes")
     a = ap.parse_args(argv)
-    p = annotate(Path(a.out_dir))
+    p = annotate(Path(a.out_dir), suggest=not a.no_suggestions, as_docx=a.docx)
     if p:
         print(p)
     return 0 if p else 1

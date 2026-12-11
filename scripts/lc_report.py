@@ -272,6 +272,21 @@ def brief(out_dir: str | Path, max_items: int = 12) -> str:
         tail.append("references NOT checked against the databases (verification skipped)")
     if tail:
         L.append("Also: " + "; ".join(tail) + ".")
+    sugg = (_load(d, "suggestions.json") or {}).get("suggestions", [])
+    if sugg:
+        src = {}
+        for sg in sugg:
+            k = ("database records" if sg["source"].startswith(("OpenAlex", "Crossref")) else
+                 "the reference list" if sg["source"] == "reference list" else
+                 "the agent" if sg["source"].startswith("agent") else "style rules")
+            src[k] = src.get(k, 0) + 1
+        fmt = doc.get("format")
+        how = ("as field changes in the annotated .bib and \\lcrepl markup in the .tex copy" if fmt == "tex" else
+               "as CriticMarkup ({~~old~>new~~})" if fmt in ("md", "txt") else
+               "in the Word version (lc_annotate.py --docx), not in the PDF" if fmt == "pdf" else
+               "as tracked changes")
+        L.append(f"Suggested corrections: {len(sugg)} ({', '.join(f'{n} from {k}' for k, n in src.items())}), "
+                 f"in the annotated copy {how}.")
     for w in (ver or {}).get("warnings", [])[:2]:
         L.append(f"Note: {w}")
     return "\n".join(L) + "\n"

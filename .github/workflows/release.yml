@@ -1,0 +1,42 @@
+# Build the skill package and publish it as a GitHub release when a version tag (v1.2.3) is pushed.
+# The asset always has the same name, so this link gives the newest version:
+#   https://github.com/cheniode/skill-literature-check/releases/latest/download/literature-check.zip
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check that the tag matches VERSION
+        run: test "v$(cat VERSION)" = "${GITHUB_REF_NAME}"
+      - name: Run the tests
+        run: |
+          sudo apt-get install -y poppler-utils
+          python3 tests/run_tests.py > results.json
+          python3 -c "import json,sys; t=json.load(open('results.json'))['total']; print(t); sys.exit(1 if t['fail'] else 0)"
+      - name: Build the package
+        run: python3 tools/build_release.py
+      - name: Release notes from CHANGELOG.md
+        run: |
+          python3 - <<'PY'
+          import re
+          log = open("CHANGELOG.md").read()
+          v = open("VERSION").read().strip()
+          m = re.search(rf"^## {re.escape(v)}\b.*?\n(.*?)(?=^## |\Z)", log, re.S | re.M)
+          open("notes.md", "w").write((m.group(1).strip() if m else "") + "\n")
+          PY
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" dist/literature-check.zip --title "literature-check ${GITHUB_REF_NAME}" --notes-file notes.md

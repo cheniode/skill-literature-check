@@ -62,6 +62,7 @@ This step checks that the current harness can run the skill. Harnesses include C
      **Where the key is stored**: `SKILL_DIR/config/openalex.json`, with file mode 600, inside a folder whose `.gitignore` excludes everything. If the skill folder is read-only, the key goes to `$LITCHECK_HOME/config.json` instead. An `OPENALEX_API_KEY` environment variable takes precedence over both. Never echo the key in chat, and remind the user not to share or commit the skill folder's `config/` directory.
    - **Missing PDF/OCR packages** (`pdf_text`, `pdf_annotate` or `ocr` warnings): this only matters for PDF input or full-text page checks. Without pypdf (`pdf_annotate`), PDF manuscripts get no annotated copy. Ask the user before installing anything, then run `python3 SKILL_DIR/scripts/lc_onboard.py --install-deps`. It installs pypdf, rapidocr and onnxruntime, into a private venv if the system Python is locked, and then re-runs the full check.
    - **`update.behind` > 0** (check `skill_update`): a newer version of the skill has been published. Tell the user in one or two lines: the installed and the latest version, and the main points of `update.changes`. Ask whether to update now. If they agree, run the command in the check's `impact` (`git -C SKILL_DIR pull --ff-only`), then re-run onboarding, which does a full check with the new version. If `update.local_changes` is true, warn that the skill folder has local edits, and never discard them (no `reset`, no `stash` without asking). If they decline, continue with the installed version. An available update is not a problem and does not need confirmation to continue. The check runs at most once a day; `--check-update` forces it.
+     For a skill installed from the **release package** (no git; `update.download` is set), the check compares with the latest GitHub release instead. To update, the user installs the new package the same way as the old one: give them the link in `update.download`, or download the zip and hand it to them as a file if you can, then tell them to upload or install it in place of the old version.
    - **No network to the databases**: tell the user which hosts must be allowed: `api.openalex.org`, `api.crossref.org`, `doi.org`, plus publisher sites for open-access PDFs.
 
 ## Step 1: Gather inputs
@@ -82,6 +83,14 @@ The script writes `<manuscript-name>_litcheck/` next to the manuscript, or to `-
 
 **Annotated copy.** The run also writes a copy of the manuscript with a note on every in-text citation and reference entry, in the manuscript's own format: `<name>.litcheck.docx|tex|md|pdf` in the output folder. The original is never changed. Passed items get a "Check passed" note and no highlight. Problems are highlighted (red: problem, yellow: please check, blue: check by hand), and the note lists each issue. Word: real Word comments. LaTeX: `% LITCHECK LCn` comment lines in the source, problems coloured and numbered `[LCn]` in the PDF, with a notes list at the end; `.bib` files get an annotated copy. Markdown: `<mark>` plus footnotes. PDF: highlight annotations with pop-up notes (needs pypdf). Use `--no-annotate` to skip it.
 
+**Suggested corrections.** Where the correct text is known from a source, the annotated copy also carries the correction, which the user can accept or reject:
+- **Word**: real tracked changes by "Literature check", next to the comments.
+- **LaTeX**: `\lcrepl{new}{old}`, `\lcins{new}`, `\lcdel{old}` in the `.tex` copy (old struck through in red, new underlined in green; macros defined in the added preamble block). Changes to `.bib` entries are made in the annotated `.bib` copy, with the old value in a `% LITCHECK suggested change` comment above the entry.
+- **Markdown**: CriticMarkup (`{~~old~>new~~}`, `{++new++}`, `{--old--}`).
+- **PDF**: a PDF can't hold tracked changes. The corrections are listed in the notes. For tracked changes, the agent can write a **Word version** of the PDF's text: `python3 SKILL_DIR/scripts/lc_annotate.py <out-dir> --docx` (or `lc_run.py … --docx`), with the same comments and the corrections as tracked changes. Layout, figures and tables are not kept, so the user makes the accepted changes in their own source.
+
+Sources, written into each note: the matched **database record** (a wrong DOI, a missing DOI, volume and issue when the year agrees), an unambiguous **style rule** (en dash in page ranges, DOI as a link, no period after a URL, '&' before the last author, italics in Word, …), or the **reference list** (a misspelled name or wrong year in a citation, a misspelled LaTeX key, 'et al.' for one or two authors). Year and page differences from the databases are never changed automatically: online-first years and article pagination often differ from print. Missing or uncited entries, wrong page numbers and unverified entries stay comments. `--no-suggestions` gives comments only.
+
 **Output.** The run writes the annotated copy and `.data/summary.txt`, a short plain-text summary (also printed at the end of the run). No full report is written by default. On request, `python3 SKILL_DIR/scripts/lc_report.py <out-dir> --format auto` writes it in the manuscript's format (Word → Word, LaTeX → LaTeX, PDF → Word), or as `md docx tex html pdf`. PDF export needs LaTeX or LibreOffice. The JSON files in `.data/` (`citations.json`, `match.json`, `verify.json`, `style.json`, `pages.json`) hold every detail. The run is quick. Database responses are cached, so re-runs are free.
 
 The individual steps can also be run on their own. Each script has `--help`:
@@ -93,7 +102,8 @@ The individual steps can also be run on their own. Each script has `--help`:
 - `lc_pages.py`
 - `lc_report.py`: write the detailed report on request (`--format auto md docx tex html pdf`); also builds `summary.txt`
 - `lc_export.py`: convert `report.md` to another format
-- `lc_annotate.py`: write the annotated copy of the manuscript from the results in an output folder
+- `lc_annotate.py`: write the annotated copy of the manuscript from the results in an output folder (`--docx`: Word version of a PDF; `--no-suggestions`)
+- `lc_suggest.py`: build the suggested corrections (`.data/suggestions.json`); run by `lc_annotate.py`
 - `lc_ocr.py`
 
 ## Step 3: Review what the scripts cannot decide
@@ -119,7 +129,14 @@ Read `summary.txt`, and look up details in the JSON files as needed. Then do the
    Before calling an entry fabricated, check that the parsing in `citations.json` is right: title, authors and year. Say "not found in OpenAlex or Crossref", not "fake". Books, theses, reports, non-English works and very recent papers are covered less well.
 3. **Extraction sanity check.** Skim the manuscript for citation forms the extractor may have missed. Examples are footnote citations, "Smith's 2019 study" with no parentheses, and numeric citations inside an author-date paper. Compare what you see with `citations.json`, and mention anything missing.
 4. **Other styles** (Harvard, MLA, Chicago notes-bibliography, a journal's house style): no automatic rules exist for these. Review each entry in `citations.json` against the style guide yourself and report problems in the same table format. The matching, verification and page checks still run.
-5. **LaTeX**: BibTeX or biber prints only cited entries, so unused `.bib` entries are listed as info, not errors. The style check covers the bibliography style (e.g. biblatex-apa for APA, IEEEtran, acl_natbib, splncs04) and the `.bib` fields, because BibTeX formats the entries. Suggest DOI fields from `verify.json`.
+5. **LaTeX**: BibTeX or biber prints only cited entries, so unused `.bib` entries are listed as info, not errors. The style check covers the bibliography style (e.g. biblatex-apa for APA, IEEEtran, acl_natbib, splncs04) and the `.bib` fields, because BibTeX formats the entries. DOI fields from `verify.json` are suggested automatically in the annotated `.bib`.
+6. **Your own corrections**: when your review finds a correction with a source, for example the right title from the database record of a 🔴 entry, or the full author list from the publisher's page, add it to `<out-dir>/.data/agent_suggestions.json` so it appears as a tracked change too. Never from memory: only with a record or page you have checked, named in `source`. Format (a list):
+   ```json
+   [{"target": "reference", "id": "R12", "find": "exact text in the entry", "replace": "corrected text",
+     "reason": "Title as in the Crossref record", "source": "Crossref, https://doi.org/10..."},
+    {"target": "bib", "id": "R7", "field": "year", "new": "2019", "reason": "...", "source": "..."}]
+   ```
+   `find` must occur exactly once in the entry (or citation; `"target": "citation"` with a C… id). Then re-run `python3 SKILL_DIR/scripts/lc_annotate.py <out-dir>` (add `--docx` for the Word version of a PDF).
 
 ## Step 4: Report to the user
 
@@ -134,10 +151,13 @@ Give a **brief summary in your own words**, about 5–10 lines, based on `summar
 Then point to the **annotated copy** of their manuscript (the first path the run printed). Every citation and entry carries a note there:
 - passed items say "Check passed"
 - problems are highlighted, with the reasons
+- where the correction is known, it is there as a **suggested correction** (tracked change) to accept or reject. Say how many there are and where they come from (the summary's "Suggested corrections" line), and remind the user to review each one before accepting.
+
+**For a PDF manuscript**, offer the Word version with tracked changes, e.g. "Your manuscript is a PDF, so the corrections are only listed in the notes. I can also give you a Word version of its text with the corrections as tracked changes." If they accept, run `python3 SKILL_DIR/scripts/lc_annotate.py <out-dir> --docx`.
 
 Do not paste long tables or list every finding. The annotated copy holds the details.
 
-**At the end, offer the full report**, e.g. "I can also give you a detailed report (Word, Markdown, LaTeX, HTML or PDF)." If they accept, run `python3 SKILL_DIR/scripts/lc_report.py <out-dir> --format <fmt>` (`auto` = the manuscript's format). Also offer to fix the manuscript or the .bib file. Corrections must come from the database records in `verify.json`, never from memory. Do not edit any file without the user's go-ahead.
+**At the end, offer the full report**, e.g. "I can also give you a detailed report (Word, Markdown, LaTeX, HTML or PDF)." If they accept, run `python3 SKILL_DIR/scripts/lc_report.py <out-dir> --format <fmt>` (`auto` = the manuscript's format). Also offer to apply corrections to the original manuscript or .bib file. Corrections must come from the database records in `verify.json` or a page you have checked, never from memory. Do not edit any file without the user's go-ahead.
 
 ## Notes
 

@@ -24,6 +24,8 @@ The agent then handles what needs judgement, such as whether a cited page suppor
 - **An annotated copy of your manuscript** (`<name>.litcheck.docx`, `.tex`, `.pdf` or `.md`). Your original file is not changed. Every citation and reference entry gets a note:
   - "Check passed"
   - or a highlight and a comment that says what is wrong
+  - and, where the right text is known, a **suggested correction** you can accept or reject: tracked changes in Word, `\lcrepl{new}{old}` markup in LaTeX (plus a corrected `.bib` copy), CriticMarkup in Markdown. Corrections come only from a source: the database record (e.g. a wrong or missing DOI), an unambiguous style rule (e.g. an en dash in page ranges), or your own reference list (e.g. a misspelt name in a citation).
+- **For a PDF manuscript**, on request: a Word version of its text with the comments and the corrections as tracked changes.
 - **A brief summary** from the agent.
 - **A detailed report** (Word, Markdown, LaTeX, HTML or PDF) if you ask for it.
 
@@ -46,32 +48,56 @@ Also: 26 items to check (style, et al., weak database matches, …); 8 page numb
 ```
 
 In the annotated Word copy:
-- **"(Norirs, 2009, p. 581)"** is highlighted red, with the comment: *❌ Problem: No reference entry for 'Norirs, 2009'. Did you mean: Norris (2009) – spelling?*
+- **"(Norirs, 2009, p. 581)"** is highlighted red, with the comment: *❌ Problem: No reference entry for 'Norirs, 2009'. Did you mean: Norris (2009) – spelling?*, and "Norirs" → "Norris" as a tracked change.
+- **The wrong DOI of Ellis (2017)** is corrected as a tracked change (…0197 → …0179), with the database record as the source.
 - **A correct citation** gets the comment: *✅ Check passed: Matches the reference entry Skehan (1998).*
 
 All of the checking runs locally. The only data sent out is reference metadata (titles, authors, DOIs) to the public literature databases.
 
 ## Install
 
+### In a web chat (Claude.ai, ChatGPT and other web-based agents)
+
+Each release comes as a ready-made skill package, `literature-check.zip` (under 1 MB; the test papers are left out). The newest one is always at:
+
+https://github.com/cheniode/skill-literature-check/releases/latest/download/literature-check.zip
+
+1. Download the zip, or ask the agent to fetch it for you: *"Download the literature-check skill package from https://github.com/cheniode/skill-literature-check/releases/latest/download/literature-check.zip and give me the file."*
+2. Upload it where the app installs skills. In Claude.ai: **Settings → Capabilities → Skills → Upload skill**. In other apps, use their option for adding skills or plugins (the menus change over time; see the app's help).
+3. Allow the agent's code sandbox to reach `api.openalex.org`, `api.crossref.org` and `doi.org` (in Claude.ai: the network settings under Capabilities). Without them, the references can't be checked against the databases; everything else still works.
+
+**For AI agents** asked to install this skill for a user in a web chat:
+1. Download `https://github.com/cheniode/skill-literature-check/releases/latest/download/literature-check.zip`. Do not build your own zip from the repository: the release package is the tested one, and the repository is too large to upload.
+2. Check that it is a zip with `literature-check/SKILL.md` inside, then give the file to the user (as a download or attachment).
+3. Tell the user how to upload it in their app (Claude.ai: Settings → Capabilities → Skills → Upload skill). If you can't download files, give the user the link instead.
+
+### In a coding agent (Claude Code, Codex, OpenCode, …)
+
 Clone the repository into your agent harness's skills folder. For Claude Code:
 
 ```bash
-git clone <repository-url> ~/.claude/skills/literature-check
+git clone https://github.com/cheniode/skill-literature-check.git ~/.claude/skills/literature-check
 ```
 
-Other harnesses (Codex, OpenCode, …) have their own skills folder; check their documentation. To use one copy in several harnesses, clone it once and symlink it into each skills folder.
+Other harnesses have their own skills folder; check their documentation. To use one copy in several harnesses, clone it once and symlink it into each skills folder. You can also unpack the release zip there.
 
-Python 3.10+ is needed. Optional packages for PDF and OCR input are installed during onboarding, with your consent.
+Python 3.9+ is needed. Optional packages for PDF and OCR input are installed during onboarding, with your consent.
 
 ## Updates
 
-Each time the skill starts, onboarding checks (at most once a day) whether a newer version has been published. If there is one, the agent tells you what changed (from `CHANGELOG.md`) and asks before updating. To update by hand:
+Each time the skill starts, onboarding checks (at most once a day) whether a newer version has been published. If there is one, the agent tells you what changed and asks before updating.
+- **Git install**: the agent runs `git pull` for you, or update by hand: `git -C ~/.claude/skills/literature-check pull --ff-only`.
+- **Release zip**: the agent gives you the new package (the link above); upload or unpack it in place of the old one.
 
-```bash
-git -C ~/.claude/skills/literature-check pull --ff-only
-```
+Your OpenAlex API key lives in `config/`, which git ignores and the release package doesn't contain, so updates never touch it.
 
-Your OpenAlex API key lives in `config/`, which git ignores, so updates never touch it.
+## Releases (for maintainers)
+
+1. Bump `VERSION` and add a section to `CHANGELOG.md`.
+2. Commit, tag and push: `git tag v$(cat VERSION) && git push origin main --tags`.
+3. The GitHub workflow (`.github/workflows/release.yml`) runs the tests, builds `dist/literature-check.zip` with `tools/build_release.py` and publishes the release with the changelog section as notes.
+
+To build the package locally: `python3 tools/build_release.py`. It contains the skill, its documentation and the onboarding smoke test with its two small files (one published PDF and one Word manuscript), but not the full test suite and its 25 papers.
 
 ## Tests
 

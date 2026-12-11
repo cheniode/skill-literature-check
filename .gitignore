@@ -7,3 +7,5 @@ __pycache__/
 *.pyc
 # outputs of trial runs
 *.litcheck.*
+# release packages (built by tools/build_release.py)
+dist/

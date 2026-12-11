@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -73,6 +74,46 @@ class Report:
 
 
 UPDATE_EVERY_H = 24
+REPO = "cheniode/skill-literature-check"
+RELEASE_ZIP = f"https://github.com/{REPO}/releases/latest/download/literature-check.zip"
+
+
+def _vtuple(v: str):
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3]) if v else ()
+
+
+def check_release(r: Report, force: bool = False) -> dict:
+    """For installs from the release zip (no git): compare with the latest GitHub release, at most once a day.
+    One anonymous request to api.github.com; nothing about the user is sent."""
+    info = {"checked": False, "behind": 0, "kind": "release"}
+    stamp = home_dir() / "update_check.json"
+    last = json.loads(stamp.read_text()) if stamp.exists() else {}
+    latest = last.get("latest_release")
+    if force or not latest or time.time() - last.get("time", 0) > UPDATE_EVERY_H * 3600:
+        try:
+            import urllib.request
+
+            req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest",
+                                         headers={"Accept": "application/vnd.github+json", "User-Agent": "literature-check-skill"})
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            latest = (data.get("tag_name") or "").lstrip("v")
+            stamp.write_text(json.dumps({"time": time.time(), "latest_release": latest,
+                                         "notes": (data.get("body") or "")[:3000]}))
+            last = json.loads(stamp.read_text())
+        except Exception as e:  # noqa: BLE001
+            msg = ("No release has been published yet" if getattr(e, "code", None) == 404
+                   else "Could not reach GitHub to check for a newer release")
+            r.add("skill_update", "pass", f"Version {VERSION}. {msg}.")
+            return info
+    info["checked"] = True
+    if not latest or _vtuple(latest) <= _vtuple(VERSION):
+        r.add("skill_update", "pass", f"Version {VERSION} is the latest release.")
+        return info
+    info.update(behind=1, latest=latest, changes=last.get("notes", ""), local_changes=False, download=RELEASE_ZIP)
+    r.add("skill_update", "warn", f"Update available: version {latest} (installed: {VERSION}).",
+          impact=f"Ask the user, then give them the new package to install the same way as before: {RELEASE_ZIP}")
+    return info
 
 
 def _git(*args, timeout=20):
@@ -85,9 +126,7 @@ def check_update(r: Report, force: bool = False) -> dict:
     the upstream branch. Sends nothing about the user; only a normal `git fetch`. Never updates by itself."""
     info = {"checked": False, "behind": 0}
     if not (SKILL_DIR / ".git").exists() or not shutil.which("git"):
-        r.add("skill_update", "pass", f"Version {VERSION}. Not a git checkout, so updates are not checked "
-              "(reinstall from the shared repository to get the latest version).")
-        return info
+        return check_release(r, force)
     if _git("rev-parse", "--abbrev-ref", "@{u}").returncode != 0:
         r.add("skill_update", "pass", f"Version {VERSION}. No upstream repository configured; updates not checked.")
         return info
@@ -252,6 +291,12 @@ def check_pdf_support(r: Report):
 
 def run_tests(r: Report, live: bool, suite: bool = False) -> dict:
     script = "run_tests.py" if suite else "smoke_test.py"
+    if not (HERE.parent / "tests" / script).exists():
+        r.add("tests", "warn" if not suite else "fail",
+              f"tests/{script} is not in this installation." + (" The release package has only the smoke test; the "
+                                                                 "full test suite is in the repository." if suite else ""),
+              "The skill's behaviour in this environment is unverified.")
+        return {}
     cmd = [sys.executable, str(HERE.parent / "tests" / script)] + (["--live"] if live else [])
     env = dict(os.environ)
     try:

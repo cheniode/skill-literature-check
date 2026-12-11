@@ -102,8 +102,12 @@ class TestAnnotateTex(unittest.TestCase):
         t = re.sub(r"\n% LITCHECK[^\n]*", "", t)
         t = re.sub(r"^% LITCHECK[^\n]*\n", "", t, flags=re.M)
         t = re.sub(r"\\lcref\{\w+\}\{\d+\}", "", t)
+        from test_suggest import tex_reject
+        t = tex_reject(t)  # suggested corrections rejected -> the original text
         while r"\lcmark" in t:
-            t = re.sub(r"\\lcmark\{\w+\}\{\d+\}\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1", t)
+            t2 = re.sub(r"\\lcmark\{\w+\}\{\d+\}\{((?:[^{}]|\{[^{}]*\})*)\}", r"\1", t)
+            self.assertNotEqual(t2, t, "\\lcmark that cannot be removed")
+            t = t2
         self.assertEqual(t, self.src.read_text())
 
 

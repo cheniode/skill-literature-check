@@ -37,6 +37,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("manuscript")
     ap.add_argument("--out-dir")
+    ap.add_argument("--no-suggestions", action="store_true",
+                    help="comments only: no suggested corrections (tracked changes) in the annotated copy")
+    ap.add_argument("--docx", action="store_true",
+                    help="PDF input: also write a Word version of the text with comments and tracked changes")
     ap.add_argument("--no-annotate", action="store_true",
                     help="do not write the annotated copy of the manuscript (<name>.litcheck.<ext>)")
     ap.add_argument("--style", default="apa7", help="apa7, ieee, vancouver, acl, lncs, chicago (rule-based checks), or any other name (agent review)")
@@ -131,7 +135,10 @@ def main(argv=None):
     ann = None
     if not a.no_annotate:
         try:
-            ann = lc_annotate.annotate(out, log=log)
+            ann = lc_annotate.annotate(out, log=log, suggest=not a.no_suggestions)
+            if a.docx and doc["format"] == "pdf":
+                ann2 = lc_annotate.annotate(out, log=log, suggest=not a.no_suggestions, as_docx=True)
+                ann = ann2 or ann
         except Exception as e:  # noqa: BLE001  (never fail the run because of the copy)
             log(f"   annotated copy failed: {e}")
     summary = lc_report.brief(out)

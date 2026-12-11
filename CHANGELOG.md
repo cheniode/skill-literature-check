@@ -2,6 +2,14 @@
 
 Newest first. Each release bumps `VERSION`. Users are told about updates during onboarding (Step 0).
 
+## 1.3.0 (2026-12-11)
+
+- Suggested corrections in the annotated copy, to accept or reject: Word tracked changes, `\lcrepl{new}{old}` in LaTeX with field changes in the annotated `.bib`, CriticMarkup in Markdown. Only from a source: the database record (wrong or missing DOI; volume and issue when the year agrees), unambiguous style rules, or the reference list (misspelt names, wrong years and keys in citations, 'et al.' misuse). Year and page differences from the databases stay comments.
+- PDF manuscripts: `--docx` writes a Word version of the text with comments and tracked changes.
+- The agent can add checked corrections of its own (`.data/agent_suggestions.json`).
+- Release package `literature-check.zip` (0.4 MB, without the test papers) for web-based agents such as Claude.ai; built by `tools/build_release.py` and published by a GitHub workflow for each version tag. Installs from the zip check the latest GitHub release for updates.
+- MIT licence.
+
 ## 1.2.0 (2026-12-11)
 
 - The output folder `<name>_litcheck/` now holds only what the user needs: the annotated copy and any report they asked for. The JSON results and `summary.txt` are in its hidden subfolder `.data/`. Output folders from earlier versions can still be read.
