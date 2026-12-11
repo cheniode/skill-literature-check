@@ -1224,6 +1224,36 @@ def annotate_pdf_as_docx(src: Path, dst: Path, an: dict, doc: dict, work: Path) 
     return annotate_docx(base, dst, an)
 
 
+# =========================================================================== ODT
+def annotate_odt(src: Path, out_dir: Path, an: dict, doc: dict, work: Path, name: str, log=print):
+    """.odt input: annotate the Word version LibreOffice made of it, then convert back to .odt (comments and
+    tracked changes survive). Without LibreOffice: a Word copy built from the text (formatting not kept)."""
+    from lc_common import office_convert
+
+    tmp = work / f"{name}.litcheck.docx"
+    if doc.get("via_docx") and Path(doc["via_docx"]).exists():
+        st = annotate_docx(Path(doc["via_docx"]), tmp, an)
+        try:
+            odt = office_convert(tmp, "odt", work)
+            dst = out_dir / f"{name}.litcheck.odt"
+            shutil.move(str(odt), dst)
+            tmp.unlink(missing_ok=True)
+            return dst, st
+        except RuntimeError as e:
+            log(f"   could not convert the annotated copy back to .odt ({e}); writing Word (.docx) instead")
+            dst = out_dir / f"{name}.litcheck.docx"
+            shutil.move(str(tmp), dst)
+            return dst, st
+    paras = [("h" if p.get("heading") else "r" if p.get("hanging") else "p", p["text"]) for p in doc.get("odt_paras", [])]
+    base = work / f"{name}.text.docx"
+    write_plain_docx(paras, base)
+    dst = out_dir / f"{name}.litcheck.docx"
+    st = annotate_docx(base, dst, an)
+    log("   LibreOffice is not installed, so the annotated copy is Word (.docx) with the text of the .odt "
+        "(formatting not kept); LibreOffice and Word both open it")
+    return dst, st
+
+
 # =========================================================================== entry point
 def annotate(out_dir: Path, log=print, suggest: bool = True, as_docx: bool = False) -> Path | None:
     """Write the annotated copy. suggest: also suggested corrections as tracked changes.
@@ -1234,7 +1264,9 @@ def annotate(out_dir: Path, log=print, suggest: bool = True, as_docx: bool = Fal
     src = Path(doc["source"])
     fmt = doc["format"]
     if suggest:
-        lc_suggest.build(out_dir, fmt="docx" if (fmt == "pdf" and as_docx) else fmt)
+        sfmt = ("docx" if (fmt == "pdf" and as_docx) else
+                "odt-plain" if (fmt == "odt" and not doc.get("via_docx")) else fmt)  # plain copy: no italics edits
+        lc_suggest.build(out_dir, fmt=sfmt)
     elif (dd / "suggestions.json").exists():
         (dd / "suggestions.json").unlink()
     an = assess(out_dir)
@@ -1242,6 +1274,8 @@ def annotate(out_dir: Path, log=print, suggest: bool = True, as_docx: bool = Fal
     if fmt == "docx":
         dst = out_dir / f"{name}.litcheck.docx"
         st = annotate_docx(src, dst, an)
+    elif fmt == "odt":
+        dst, st = annotate_odt(src, out_dir, an, doc, dd, name, log)
     elif fmt == "tex":
         st = annotate_tex(src, out_dir, an, doc)
         dst = Path(st["main"])

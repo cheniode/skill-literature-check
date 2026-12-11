@@ -335,6 +335,39 @@ def clean_doi(s: str | None) -> str | None:
     return m.group(0).rstrip(".,;)]}").lower()
 
 
+def office_binary() -> str | None:
+    import shutil
+
+    if os.environ.get("LITCHECK_NO_OFFICE"):  # tests: behave as if LibreOffice were not installed
+        return None
+    return shutil.which("soffice") or shutil.which("libreoffice")
+
+
+def office_convert(src: str | Path, fmt: str, outdir: str | Path, timeout: int = 240) -> Path:
+    """Convert a document with LibreOffice (headless), e.g. fmt='docx' or 'odt'. Uses its own profile folder, so it
+    works while the user has LibreOffice open. Raises RuntimeError when LibreOffice is missing or fails."""
+    import subprocess
+
+    office = office_binary()
+    if not office:
+        raise RuntimeError("LibreOffice (soffice) is not installed")
+    src, outdir = Path(src), Path(outdir)
+    outdir.mkdir(parents=True, exist_ok=True)
+    profile = home_dir() / "lo_profile"
+    dst = outdir / (src.stem + "." + fmt)
+    if dst.exists():
+        dst.unlink()
+    try:
+        p = subprocess.run([office, f"-env:UserInstallation={profile.resolve().as_uri()}", "--headless",
+                            "--convert-to", fmt, "--outdir", str(outdir), str(src)],
+                           capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"LibreOffice timed out converting {src.name} to {fmt}")
+    if not dst.exists():
+        raise RuntimeError(f"LibreOffice could not convert {src.name} to {fmt}: {(p.stderr or p.stdout)[-300:]}")
+    return dst
+
+
 DATA_SUBDIR = ".data"
 
 

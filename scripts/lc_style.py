@@ -100,7 +100,7 @@ def check_entry(ref: dict, fmt: str, verify: dict | None) -> list[dict]:
                 and verify.get("verdict") in ("verified", "verified_with_issues"):
             out.append(_f(ref, "journal_issue", "error",
                           f"Issue number missing; the database lists issue {verify['match']['issue']} (APA 7 requires it when it exists)."))
-        if fmt in ("docx", "md"):
+        if fmt in ("docx", "odt", "md"):
             it = " ".join(ref.get("italic", []))
             src = ref.get("source") or ""
             if src and norm(src) not in norm(it):
@@ -109,11 +109,11 @@ def check_entry(ref: dict, fmt: str, verify: dict | None) -> list[dict]:
                 out.append(_f(ref, "volume_italics", "warning", "Volume number should be italic (issue number is not)."))
             if ref.get("issue") and re.search(rf"\({re.escape(ref['issue'])}\)", it):
                 out.append(_f(ref, "issue_italics", "warning", "Issue number (in parentheses) should not be italic."))
-        if title and title.endswith(".") is False and fmt in ("docx", "md"):
+        if title and title.endswith(".") is False and fmt in ("docx", "odt", "md"):
             it_text = norm(" ".join(ref.get("italic", [])))
             if norm(title) and norm(title) in it_text:
                 out.append(_f(ref, "article_title_italic", "warning", "Journal article titles are not italic."))
-    if ref.get("type") == "book" and fmt in ("docx", "md"):
+    if ref.get("type") == "book" and fmt in ("docx", "odt", "md"):
         if norm(title) and norm(title)[:40] not in norm(" ".join(ref.get("italic", []))):
             out.append(_f(ref, "book_italics", "warning", "Book titles should be italic."))
     # ---------------- DOI / URL
@@ -159,7 +159,7 @@ def check_list_level(refs: list[dict], fmt: str) -> list[dict]:
             for g in group:
                 out.append(_f(g, "year_suffix_needed", "error",
                               "Same author(s) and year as another entry: add a, b, … after the year (and in the citations)."))
-    if fmt == "docx":
+    if fmt in ("docx", "odt"):
         hi = [r.get("hanging_indent") for r in refs]
         if refs and not any(hi):
             out.append({"reference_id": None, "where": "reference list", "rule": "hanging_indent", "severity": "warning",

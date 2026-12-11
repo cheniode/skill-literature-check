@@ -2,6 +2,10 @@
 
 Newest first. Each release bumps `VERSION`. Users are told about updates during onboarding (Step 0).
 
+## 1.4.0 (2026-12-11)
+
+- OpenDocument text (`.odt`) input. With LibreOffice installed, the annotated copy is `.odt` with comments and tracked changes, and the report can be `.odt` too. Without LibreOffice, the `.odt` is read directly and checked in full; the annotated copy is then Word.
+
 ## 1.3.0 (2026-12-11)
 
 - Suggested corrections in the annotated copy, to accept or reject: Word tracked changes, `\lcrepl{new}{old}` in LaTeX with field changes in the annotated `.bib`, CriticMarkup in Markdown. Only from a source: the database record (wrong or missing DOI; volume and issue when the year agrees), unambiguous style rules, or the reference list (misspelt names, wrong years and keys in citations, 'et al.' misuse). Year and page differences from the databases stay comments.

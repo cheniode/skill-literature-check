@@ -197,7 +197,7 @@ def check_vancouver(ref, fmt, verify) -> list[dict]:
         if re.search(r"\b[A-Z][a-z]{0,8}\.\s+[A-Z]", src):
             out.append(_f(ref, "vancouver_journal_abbr", "warning", f"NLM journal abbreviations have no periods: '{src}' "
                                                                     f"→ '{src.replace('.', '')}'."))
-        if title and fmt in ("docx", "md") and norm(title)[:40] in _italic(ref):
+        if title and fmt in ("docx", "odt", "md") and norm(title)[:40] in _italic(ref):
             out.append(_f(ref, "vancouver_italics", "warning", "Vancouver does not use italics for titles."))
     if typ in ("journal", "chapter", "other") and title:
         from lc_style import looks_title_case
@@ -233,7 +233,7 @@ def check_acl(ref, fmt, verify) -> list[dict]:
         out.append(_f(ref, "acl_pages", "warning", "Proceedings papers give the pages as 'pages 45–67'."))
     if (typ == "journal" or re.search(r"\s\d+\s*\(\w+\)\s*:\s*\d", after)) and not re.search(r",\s*\d+(?:\([^)]+\))?:\s*[A-Za-z]?\d", after):
         out.append(_f(ref, "acl_journal", "warning", "Journal details should read 'Journal, Volume(Issue):Pages.'"))
-    if typ == "chapter" and fmt in ("docx", "md") and ref.get("source"):
+    if typ == "chapter" and fmt in ("docx", "odt", "md") and ref.get("source"):
         out += _italic_check(ref, fmt, "venue", ref["source"], "ACL")
     out += _doi_suggestion(ref, verify, "https://doi.org/{}")
     return out

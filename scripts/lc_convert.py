@@ -144,6 +144,183 @@ def convert_docx(path: Path) -> dict:
     return doc
 
 
+# =========================================================================== ODT (OpenDocument text)
+ODF_NS = {
+    "office": "urn:oasis:names:tc:opendocument:xmlns:office:1.0",
+    "text": "urn:oasis:names:tc:opendocument:xmlns:text:1.0",
+    "style": "urn:oasis:names:tc:opendocument:xmlns:style:1.0",
+    "fo": "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0",
+}
+_T = "{%s}" % ODF_NS["text"]
+_O = "{%s}" % ODF_NS["office"]
+_S = "{%s}" % ODF_NS["style"]
+_FO = "{%s}" % ODF_NS["fo"]
+ODT_MIME = b"application/vnd.oasis.opendocument.text"
+
+
+def is_odt(path: Path) -> bool:
+    try:
+        with zipfile.ZipFile(path) as z:
+            return z.read("mimetype").strip() == ODT_MIME
+    except (KeyError, zipfile.BadZipFile, OSError):
+        return False
+
+
+def _odf_styles(z: zipfile.ZipFile) -> dict:
+    """style name -> {italic, hanging, display, parent} from styles.xml and the automatic styles in content.xml."""
+    st = {}
+    for part in ("styles.xml", "content.xml"):
+        try:
+            root = ET.fromstring(z.read(part))
+        except KeyError:
+            continue
+        for el in root.iter(_S + "style"):
+            name = el.get(_S + "name")
+            tp = el.find(_S + "text-properties")
+            pp = el.find(_S + "paragraph-properties")
+            it = None if tp is None or tp.get(_FO + "font-style") is None else tp.get(_FO + "font-style") == "italic"
+            hang = None
+            if pp is not None and pp.get(_FO + "text-indent"):
+                m = re.match(r"\s*(-?[\d.]+)", pp.get(_FO + "text-indent"))
+                hang = bool(m and float(m.group(1)) < 0)
+            st[name] = {"italic": it, "hanging": hang, "display": el.get(_S + "display-name") or name,
+                        "parent": el.get(_S + "parent-style-name")}
+    return st
+
+
+def _odf_attr(st: dict, name: str | None, key: str):
+    seen = 0
+    while name and name in st and seen < 10:
+        v = st[name][key]
+        if v is not None:
+            return v
+        name = st[name]["parent"]
+        seen += 1
+    return None
+
+
+def _odf_display(st: dict, name: str | None) -> str:
+    """Name of the first named (non-automatic) style, e.g. 'Heading 1' for an automatic style P3."""
+    seen = 0
+    while name and name in st and seen < 10:
+        d = st[name]["display"]
+        if not re.fullmatch(r"[PT]\d+", d):
+            return d
+        name = st[name]["parent"]
+        seen += 1
+    return name or ""
+
+
+def _odf_text(el, st: dict, italic: bool, pieces: list, notes: list):
+    """Text of a paragraph element: (text, italic) pieces; footnote bodies go to `notes`."""
+    def add(t, it):
+        if t:
+            pieces.append((re.sub(r"[ \t\r\n]+", " ", t), it))
+    add(el.text, italic)
+    for ch in el:
+        tag = ch.tag
+        if tag == _T + "s":
+            pieces.append((" " * int(ch.get(_T + "c") or 1), italic))
+        elif tag == _T + "tab":
+            pieces.append(("\t", italic))
+        elif tag == _T + "line-break":
+            pieces.append((" ", italic))
+        elif tag == _T + "note":
+            body = ch.find(_T + "note-body")
+            if body is not None:
+                for np_ in body.iter():
+                    if np_.tag in (_T + "p", _T + "h"):
+                        pp_ = []
+                        _odf_text(np_, st, False, pp_, notes)
+                        t = "".join(x for x, _ in pp_).strip()
+                        if t:
+                            notes.append(t)
+        elif tag in (_O + "annotation", _O + "annotation-end", _T + "tracked-changes", _T + "change",
+                     _T + "change-start", _T + "change-end", _T + "bookmark", _T + "bookmark-start",
+                     _T + "bookmark-end", _T + "soft-page-break", _T + "sequence-decls"):
+            pass
+        else:
+            it = _odf_attr(st, ch.get(_T + "style-name"), "italic")
+            _odf_text(ch, st, italic if it is None else it, pieces, notes)
+        add(ch.tail, italic)
+
+
+def _odt_paragraphs(path: Path):
+    with zipfile.ZipFile(path) as z:
+        st = _odf_styles(z)
+        root = ET.fromstring(z.read("content.xml"))
+    body = root.find(f"{_O}body/{_O}text")
+    paras, notes = [], []
+
+    def walk(el):
+        for ch in el:
+            if ch.tag in (_T + "p", _T + "h"):
+                sname = ch.get(_T + "style-name")
+                pieces = []
+                _odf_text(ch, st, bool(_odf_attr(st, sname, "italic")), pieces, notes)
+                text = "".join(t for t, _ in pieces)
+                italics, cur = [], []
+                for t, it in pieces:
+                    if it and t:
+                        cur.append(t)
+                    elif t.strip() and cur:
+                        italics.append("".join(cur))
+                        cur = []
+                if cur:
+                    italics.append("".join(cur))
+                disp = _odf_display(st, sname)
+                paras.append({"text": text, "italic": [x.strip() for x in italics if x.strip()], "style": disp,
+                              "hanging_indent": _odf_attr(st, sname, "hanging"),
+                              "is_heading": ch.tag == _T + "h" or disp.lower().startswith(("heading", "title", "überschrift"))})
+            elif ch.tag in (_T + "tracked-changes", _O + "annotation", _T + "sequence-decls"):
+                continue
+            else:
+                walk(ch)
+    if body is not None:
+        walk(body)
+    return paras, notes
+
+
+def convert_odt_native(path: Path) -> dict:
+    """OpenDocument text read directly (standard library only)."""
+    doc = _empty(path, "odt")
+    paras, notes = _odt_paragraphs(path)
+    for i, p in enumerate(paras):
+        p["loc"] = f"para {i + 1}"
+    doc["odt_paras"] = [{"text": p["text"], "heading": p["is_heading"], "hanging": bool(p["hanging_indent"])} for p in paras]
+    _split_body_refs(doc, paras)
+    for j, t in enumerate(notes):
+        doc["body"].append({"text": t, "loc": f"footnote {j + 1}"})
+    _maybe_resplit_refs(doc)
+    return doc
+
+
+def convert_odt(path: Path) -> dict:
+    """With LibreOffice: convert to Word and read that, so the annotated copy can be written as Word (comments,
+    tracked changes) and converted back to .odt. Without it: read the .odt directly."""
+    import hashlib
+
+    from lc_common import home_dir, office_binary, office_convert
+
+    if office_binary():
+        h = hashlib.sha1(path.read_bytes()).hexdigest()[:16]
+        work = home_dir() / "odt" / h
+        try:
+            dx = work / (path.stem + ".docx")
+            if not dx.exists():
+                dx = office_convert(path, "docx", work)
+            doc = convert_docx(dx)
+            doc.update(format="odt", source=str(path), via_docx=str(dx))
+            return doc
+        except RuntimeError as e:
+            doc = convert_odt_native(path)
+            doc["warnings"].append(f"{e}; read the .odt directly, so the annotated copy will be Word (.docx).")
+            return doc
+    doc = convert_odt_native(path)
+    doc["warnings"].append("LibreOffice is not installed: the annotated copy will be Word (.docx), not .odt.")
+    return doc
+
+
 # =========================================================================== plain text / markdown
 
 
@@ -902,7 +1079,7 @@ def convert(path: str | Path, allow_ocr: bool = True) -> dict:
 def _convert(path: str | Path, allow_ocr: bool = True) -> dict:
     path = Path(path)
     ext = path.suffix.lower()
-    if ext not in (".docx", ".tex", ".pdf", ".md", ".markdown", ".txt", ".text", ".doc") and path.is_file():
+    if ext not in (".docx", ".odt", ".tex", ".pdf", ".md", ".markdown", ".txt", ".text", ".doc") and path.is_file():
         head = path.open("rb").read(8)
         if head.startswith(b"%PDF"):
             ext = ".pdf"
@@ -910,8 +1087,12 @@ def _convert(path: str | Path, allow_ocr: bool = True) -> dict:
             with zipfile.ZipFile(path) as z:
                 if "word/document.xml" in z.namelist():
                     ext = ".docx"
+            if ext != ".docx" and is_odt(path):
+                ext = ".odt"
     if ext == ".docx":
         return convert_docx(path)
+    if ext == ".odt":
+        return convert_odt(path)
     if ext == ".tex":
         return convert_tex(path)
     if ext == ".pdf":

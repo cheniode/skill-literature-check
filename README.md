@@ -5,7 +5,7 @@ An agent skill that checks a manuscript's citations and reference list before su
 ## What it does
 
 **Input.** A manuscript in one of these formats:
-- Word (`.docx`)
+- Word (`.docx`) or OpenDocument (`.odt`, e.g. from LibreOffice Writer)
 - LaTeX (`.tex`, with its `.bib` file or `\bibitem` list)
 - PDF, including scanned PDFs, which are read with OCR
 - Markdown or plain text
@@ -21,13 +21,13 @@ Optional: a folder of PDFs of the cited works, for page-number checks.
 The agent then handles what needs judgement, such as whether a cited page supports a paraphrase.
 
 **Output.**
-- **An annotated copy of your manuscript** (`<name>.litcheck.docx`, `.tex`, `.pdf` or `.md`). Your original file is not changed. Every citation and reference entry gets a note:
+- **An annotated copy of your manuscript** (`<name>.litcheck.docx`, `.odt`, `.tex`, `.pdf` or `.md`, the same format as yours; `.odt` copies need LibreOffice installed, otherwise you get a Word copy). Your original file is not changed. Every citation and reference entry gets a note:
   - "Check passed"
   - or a highlight and a comment that says what is wrong
-  - and, where the right text is known, a **suggested correction** you can accept or reject: tracked changes in Word, `\lcrepl{new}{old}` markup in LaTeX (plus a corrected `.bib` copy), CriticMarkup in Markdown. Corrections come only from a source: the database record (e.g. a wrong or missing DOI), an unambiguous style rule (e.g. an en dash in page ranges), or your own reference list (e.g. a misspelt name in a citation).
+  - and, where the right text is known, a **suggested correction** you can accept or reject: tracked changes in Word and OpenDocument, `\lcrepl{new}{old}` markup in LaTeX (plus a corrected `.bib` copy), CriticMarkup in Markdown. Corrections come only from a source: the database record (e.g. a wrong or missing DOI), an unambiguous style rule (e.g. an en dash in page ranges), or your own reference list (e.g. a misspelt name in a citation).
 - **For a PDF manuscript**, on request: a Word version of its text with the comments and the corrections as tracked changes.
 - **A brief summary** from the agent.
-- **A detailed report** (Word, Markdown, LaTeX, HTML or PDF) if you ask for it.
+- **A detailed report** (Word, OpenDocument, Markdown, LaTeX, HTML or PDF) if you ask for it.
 
 ### Example
 

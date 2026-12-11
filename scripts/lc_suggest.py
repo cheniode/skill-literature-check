@@ -309,7 +309,7 @@ def style_suggestions(b: Builder, sty: dict, fmt: str, src_fmt: str | None = Non
             if t and not t.endswith("."):
                 k = max(0, len(t) - 20)
                 b.add("reference", rid, k, t[k:], t[k:] + ".", "The entry ends with a period.", rule_src)
-        if fmt == "docx":
+        if fmt in ("docx", "odt"):
             italic_suggestions(b, r, rules, rule_src)
     # BibTeX
     for f in sty.get("findings", []):

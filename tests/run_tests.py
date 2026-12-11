@@ -20,6 +20,7 @@ FEATURES = {
     "test_pages": "Page-number checks",
     "test_keys": "OpenAlex API-key storage and request handling",
     "test_annotate": "Annotated copy of the manuscript (comments on citations and entries)",
+    "test_odt": "OpenDocument text (.odt) input and annotated .odt copy",
     "test_suggest": "Suggested corrections as tracked changes (Word, LaTeX, .bib, Markdown, Word version of a PDF)",
     "test_papers": "End-to-end on 25 published CC BY papers with planted problems",
     "test_own_papers": "End-to-end on the user's own papers (skipped if not configured)",

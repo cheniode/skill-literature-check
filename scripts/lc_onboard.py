@@ -286,7 +286,14 @@ def check_pdf_support(r: Report):
         r.add("ocr", "pass", f"OCR model available: {msg}")
     else:
         r.add("ocr", "warn", msg, "Scanned PDFs (pages without a text layer) cannot be read; they will be reported, not skipped silently.")
-    r.add("docx_latex", "pass", "DOCX/LaTeX/Markdown readers use only the Python standard library")
+    r.add("docx_latex", "pass", "Word/OpenDocument/LaTeX/Markdown readers use only the Python standard library")
+    from lc_common import office_binary
+
+    if office_binary():
+        r.add("libreoffice", "pass", "LibreOffice available: .odt manuscripts get an annotated .odt copy")
+    else:
+        r.add("libreoffice", "pass", "LibreOffice not installed: .odt manuscripts are checked in full, but their "
+              "annotated copy is Word (.docx). Install LibreOffice for .odt copies.")
 
 
 def run_tests(r: Report, live: bool, suite: bool = False) -> dict:

@@ -19,8 +19,8 @@ import zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape as xesc
 
-DEFAULT_FOR_INPUT = {"docx": "docx", "tex": "tex", "pdf": "docx", "md": "md", "txt": "md"}
-FORMATS = ("md", "docx", "tex", "html", "pdf")
+DEFAULT_FOR_INPUT = {"docx": "docx", "odt": "odt", "tex": "tex", "pdf": "docx", "md": "md", "txt": "md"}
+FORMATS = ("md", "docx", "odt", "tex", "html", "pdf")
 
 # emoji used in the report -> plain labels for LaTeX (pdflatex cannot print emoji)
 EMOJI_TEXT = {"🔴": "[!]", "🟠": "[?]", "🟡": "[~]", "🟢": "[ok]", "⚪": "[ ]", "ℹ️": "[i]", "⚠️": "[!]",
@@ -371,11 +371,28 @@ def export(md_path: Path, fmt: str, dest: Path | None = None) -> Path:
         if dest != Path(md_path):
             dest.write_text(md)
         return dest
-    return {"docx": to_docx, "tex": to_tex, "html": to_html, "pdf": to_pdf}[fmt](md, dest)
+    from lc_common import office_binary
+
+    if fmt == "odt" and not office_binary():
+        return to_docx(md, dest.with_suffix(".docx"))  # no LibreOffice: Word, which LibreOffice also opens
+    return {"docx": to_docx, "odt": to_odt, "tex": to_tex, "html": to_html, "pdf": to_pdf}[fmt](md, dest)
+
+
+def to_odt(md: str, path: Path) -> Path:
+    """Via the Word version and LibreOffice."""
+    from lc_common import office_convert
+
+    with tempfile.TemporaryDirectory() as td:
+        dx = to_docx(md, Path(td) / (path.stem + ".docx"))
+        out = office_convert(dx, "odt", td)
+        shutil.move(str(out), path)
+    return path
 
 
 def available_formats() -> list[str]:
-    fm = ["md", "docx", "tex", "html"]
+    from lc_common import office_binary
+
+    fm = ["md", "docx", "tex", "html"] + (["odt"] if office_binary() else [])
     if any(shutil.which(x) for x in ("tectonic", "pdflatex", "xelatex", "lualatex", "soffice", "libreoffice")):
         fm.append("pdf")
     return fm
